@@ -1,0 +1,700 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "chainId": 1,
+      "token": "0x16ead9a10b1a77007e6e329b076ad1fe97a6f7c0",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x16ead9a10b1a77007e6e329b076ad1fe97a6f7c0",
+      "eodTimestamp": 1795391999
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1794787199
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1794959999
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1795046399
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1795132799
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1795219199
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1795305599
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1795391999
+    },
+    {
+      "chainId": 1,
+      "token": "0x29059568bb40344487d62f7450e78b8e6c74e0e5",
+      "eodTimestamp": 1795478399
+    },
+    {
+      "chainId": 1,
+      "token": "0x3660bd168494d61ffdac21e403d0f6356cf90fd7",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0x3660bd168494d61ffdac21e403d0f6356cf90fd7",
+      "eodTimestamp": 1794355199
+    },
+    {
+      "chainId": 1,
+      "token": "0x3660bd168494d61ffdac21e403d0f6356cf90fd7",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x3660bd168494d61ffdac21e403d0f6356cf90fd7",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x3660bd168494d61ffdac21e403d0f6356cf90fd7",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794355199
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794700799
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794787199
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1794959999
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1795046399
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1795132799
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1795219199
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1795305599
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1795391999
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a283d9c08e8b55966afb64c515f5143cf907611",
+      "eodTimestamp": 1795478399
+    },
+    {
+      "chainId": 1,
+      "token": "0x4acc1bf7d6a591016641325aa6664a1cd178f002",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x4acc1bf7d6a591016641325aa6664a1cd178f002",
+      "eodTimestamp": 1795478399
+    },
+    {
+      "chainId": 1,
+      "token": "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14",
+      "eodTimestamp": 1794787199
+    },
+    {
+      "chainId": 1,
+      "token": "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14",
+      "eodTimestamp": 1795046399
+    },
+    {
+      "chainId": 1,
+      "token": "0x5426178799ee0a0181a89b4f57efddfab49941ec",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x5be6c45e2d074faa20700c49ada3e88a1cc0025d",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x5be6c45e2d074faa20700c49ada3e88a1cc0025d",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x5be6c45e2d074faa20700c49ada3e88a1cc0025d",
+      "eodTimestamp": 1795219199
+    },
+    {
+      "chainId": 1,
+      "token": "0x6c280db098db673d30d5b34ec04b6387185d3620",
+      "eodTimestamp": 1794355199
+    },
+    {
+      "chainId": 1,
+      "token": "0x6c280db098db673d30d5b34ec04b6387185d3620",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x6c280db098db673d30d5b34ec04b6387185d3620",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x6c280db098db673d30d5b34ec04b6387185d3620",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x7f86bf177dd4f3494b841a37e810a34dd56c829b",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x7f86bf177dd4f3494b841a37e810a34dd56c829b",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x7f86bf177dd4f3494b841a37e810a34dd56c829b",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x7f86bf177dd4f3494b841a37e810a34dd56c829b",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x7f86bf177dd4f3494b841a37e810a34dd56c829b",
+      "eodTimestamp": 1795219199
+    },
+    {
+      "chainId": 1,
+      "token": "0x7f86bf177dd4f3494b841a37e810a34dd56c829b",
+      "eodTimestamp": 1795391999
+    },
+    {
+      "chainId": 1,
+      "token": "0x8282bd15dca2ea2bdf24163e8f2781b30c43a2ef",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0x8282bd15dca2ea2bdf24163e8f2781b30c43a2ef",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x8282bd15dca2ea2bdf24163e8f2781b30c43a2ef",
+      "eodTimestamp": 1795478399
+    },
+    {
+      "chainId": 1,
+      "token": "0x8a4f252812dff2a8636e4f7eb249d8fc2e3bd77f",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x8a4f252812dff2a8636e4f7eb249d8fc2e3bd77f",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x8a4f252812dff2a8636e4f7eb249d8fc2e3bd77f",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x8a4f252812dff2a8636e4f7eb249d8fc2e3bd77f",
+      "eodTimestamp": 1794959999
+    },
+    {
+      "chainId": 1,
+      "token": "0x90244f43d548a4f8dfecfad91a193465b1fad6f7",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0xb34e1a3d07f9d180bc2fdb9fd90b8994423e33c1",
+      "eodTimestamp": 1737503999
+    },
+    {
+      "chainId": 1,
+      "token": "0xb34e1a3d07f9d180bc2fdb9fd90b8994423e33c1",
+      "eodTimestamp": 1794355199
+    },
+    {
+      "chainId": 1,
+      "token": "0xb34e1a3d07f9d180bc2fdb9fd90b8994423e33c1",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0xb34e1a3d07f9d180bc2fdb9fd90b8994423e33c1",
+      "eodTimestamp": 1794700799
+    },
+    {
+      "chainId": 1,
+      "token": "0xb34e1a3d07f9d180bc2fdb9fd90b8994423e33c1",
+      "eodTimestamp": 1795651199
+    },
+    {
+      "chainId": 1,
+      "token": "0xb79565c01b7ae53618d9b847b9443aaf4f9011e7",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0xb79565c01b7ae53618d9b847b9443aaf4f9011e7",
+      "eodTimestamp": 1794787199
+    },
+    {
+      "chainId": 1,
+      "token": "0xb79565c01b7ae53618d9b847b9443aaf4f9011e7",
+      "eodTimestamp": 1795478399
+    },
+    {
+      "chainId": 1,
+      "token": "0xcb08717451aae9ef950a2524e33b6dcaba60147b",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0xcb08717451aae9ef950a2524e33b6dcaba60147b",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1794700799
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1794787199
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1794959999
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795046399
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795132799
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795219199
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795305599
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795391999
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795478399
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795564799
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795651199
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795737599
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795823999
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795910399
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1795996799
+    },
+    {
+      "chainId": 1,
+      "token": "0xd8eb58d76af99547333cfeeb6a0f9bd1a63b6492",
+      "eodTimestamp": 1796083199
+    },
+    {
+      "chainId": 1,
+      "token": "0xe8a5677171c87fcb65b76957f2852515b404c7b1",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0xe8a5677171c87fcb65b76957f2852515b404c7b1",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0xf5f5b97624542d72a9e06f04804bf81baa15e2b4",
+      "eodTimestamp": 1794355199
+    },
+    {
+      "chainId": 1,
+      "token": "0xf5f5b97624542d72a9e06f04804bf81baa15e2b4",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0xf5f5b97624542d72a9e06f04804bf81baa15e2b4",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0xf5f5b97624542d72a9e06f04804bf81baa15e2b4",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0xf5f5b97624542d72a9e06f04804bf81baa15e2b4",
+      "eodTimestamp": 1795046399
+    },
+    {
+      "chainId": 1,
+      "token": "0xf5f5b97624542d72a9e06f04804bf81baa15e2b4",
+      "eodTimestamp": 1795132799
+    },
+    {
+      "chainId": 1,
+      "token": "0x04c8bfe2eb09a1e2e9fa97a2fd970e06d87b43de",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x04c8bfe2eb09a1e2e9fa97a2fd970e06d87b43de",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a51269e0707a3416044bad5066858a12198fcf5",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a51269e0707a3416044bad5066858a12198fcf5",
+      "eodTimestamp": 1794355199
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a51269e0707a3416044bad5066858a12198fcf5",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x3a51269e0707a3416044bad5066858a12198fcf5",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x3f34a7ef4f17528cbffb7817060941bcdac924fa",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x3f34a7ef4f17528cbffb7817060941bcdac924fa",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1794700799
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1794787199
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1794959999
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795046399
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795132799
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795219199
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795305599
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795391999
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795478399
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795564799
+    },
+    {
+      "chainId": 1,
+      "token": "0x63c5c0604ec410130c69c958acab81794f7a622f",
+      "eodTimestamp": 1795996799
+    },
+    {
+      "chainId": 1,
+      "token": "0x6949145469362f9eeab3c96ea41b51d9b4cc2b21",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x75a291f0232add37d72dd1dcff55b715755ecdee",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x75a291f0232add37d72dd1dcff55b715755ecdee",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x7845ebf66c9575fc5f5a0dbb9a34a706ad997a3f",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x7845ebf66c9575fc5f5a0dbb9a34a706ad997a3f",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x7845ebf66c9575fc5f5a0dbb9a34a706ad997a3f",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x790a60024bc3aea28385b60480f15a0771f26d09",
+      "eodTimestamp": 1794268799
+    },
+    {
+      "chainId": 1,
+      "token": "0x790a60024bc3aea28385b60480f15a0771f26d09",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x790a60024bc3aea28385b60480f15a0771f26d09",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x790a60024bc3aea28385b60480f15a0771f26d09",
+      "eodTimestamp": 1794873599
+    },
+    {
+      "chainId": 1,
+      "token": "0x849dc56ceca7cf55abf5ec87910da21c5c7da581",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0x849dc56ceca7cf55abf5ec87910da21c5c7da581",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0x849dc56ceca7cf55abf5ec87910da21c5c7da581",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0xaa379c2aa72529d5ec0da8a41e2f41ed7fe4b48c",
+      "eodTimestamp": 1794441599
+    },
+    {
+      "chainId": 1,
+      "token": "0xaa379c2aa72529d5ec0da8a41e2f41ed7fe4b48c",
+      "eodTimestamp": 1794527999
+    },
+    {
+      "chainId": 1,
+      "token": "0xaa379c2aa72529d5ec0da8a41e2f41ed7fe4b48c",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0xbf2bd27f8c4b38abdcad6d3e37445343cb0630ef",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0xd6b2f4f0586bcfc9b1bf5cd8e22546add7b81a64",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0xe510e87d0ef7d987ed1baf8e1d7aaef5b9e3db42",
+      "eodTimestamp": 1794614399
+    },
+    {
+      "chainId": 1,
+      "token": "0x7fd8af959b54a677a1d8f92265bd0714274c56a3",
+      "eodTimestamp": 1794614399
+    }
+  ]
+}
