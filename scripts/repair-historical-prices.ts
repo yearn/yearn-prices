@@ -87,14 +87,22 @@ function readOutcomes(path: string): Map<string, TargetOutcomeRecord> {
 }
 
 async function reconcile(db: RepairQueueDb, write: boolean, recentDays: number) {
+  // Retired and hidden vaults stay in scope: holders' portfolio charts still read
+  // their vault and underlying history.
   const vaults = await fetchYearnVaults()
-  const roots = vaults
-    .filter((vault) => !vault.isRetired && !vault.isHidden)
-    .flatMap((vault) => [
-      { chainId: vault.chainId, token: vault.vaultToken, timestamp: 1 },
-      { chainId: vault.chainId, token: vault.underlyingToken, timestamp: 1 }
-    ])
-  const found = await discoverRepairTargets(db, roots, recentDays)
+  const roots = vaults.flatMap((vault) => [
+    { chainId: vault.chainId, token: vault.vaultToken, timestamp: 1 },
+    { chainId: vault.chainId, token: vault.underlyingToken, timestamp: 1 }
+  ])
+  const historyRoots = vaults.flatMap((vault) =>
+    vault.inceptTime == null
+      ? []
+      : [
+          { chainId: vault.chainId, token: vault.vaultToken, since: vault.inceptTime },
+          { chainId: vault.chainId, token: vault.underlyingToken, since: vault.inceptTime }
+        ]
+  )
+  const found = await discoverRepairTargets(db, roots, recentDays, historyRoots)
   const enqueued = write ? await enqueueRepairTargets(db, found.targets) : 0
   return {
     discovered: found.targets.length,
@@ -102,6 +110,7 @@ async function reconcile(db: RepairQueueDb, write: boolean, recentDays: number) 
     enqueued,
     provisionalSelected: found.provisionalSelected,
     inventorySelected: found.inventorySelected,
+    historySelected: found.historySelected,
     misalignedSkipped: found.misalignedSkipped,
     discoveryLimit: found.discoveryLimit
   }
@@ -293,8 +302,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     throw new Error('--lease-seconds must exceed --budget-seconds by at least five minutes')
   if (values.manifest && values.reconcile) throw new Error('--manifest and --reconcile cannot be combined')
   if (values.manifest && values['recent-only']) throw new Error('--manifest defines its own day window')
-  const targets: RepairTarget[] | undefined = values.manifest
-    ? parseManifest(readFileSync(resolve(values.manifest))).targets.map((target) => ({
+  const manifest = values.manifest ? parseManifest(readFileSync(resolve(values.manifest))) : undefined
+  const targets: RepairTarget[] | undefined = manifest
+    ? manifest.targets.map((target) => ({
         chainId: target.chainId,
         token: target.token,
         timestamp: target.eodTimestamp
@@ -374,7 +384,13 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       if (targets) report.enqueued = await enqueueRepairTargets(pool, targets)
       const graphRun = createGraphBackfillRun(pool, true)
       const batchSize = graphBatchSize
-      const batches = targets ? repairGraphBatches(targets, batchSize) : [undefined]
+      // Without a manifest, keep claiming graph-sized batches from the queue until
+      // --limit or the runtime budget is reached instead of stopping after one claim.
+      const batches: Iterable<RepairTarget[] | undefined> = targets
+        ? repairGraphBatches(targets, batchSize)
+        : (function* () {
+            while (true) yield undefined
+          })()
       let visited = 0
       let longestBatchMs = 0
       for (const batch of batches) {
@@ -389,12 +405,13 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
         const batchStarted = Date.now()
         const claims = await claimRepairQueue(pool, {
           owner,
-          limit: targets ? Math.min(batchSize, limit - Number(report.claimed)) : limit,
+          limit: Math.min(batchSize, limit - Number(report.claimed)),
           leaseSeconds,
           recentDays,
           recentOnly: values['recent-only'],
           targets: batch
         })
+        if (!targets && claims.length === 0) break
         visited += batch?.length ?? 0
         report.visitedTargets = visited
         report.claimed = Number(report.claimed) + claims.length
@@ -422,6 +439,22 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       report.stoppedForBudget =
         report.stoppedForBudget === true || Date.now() >= workDeadline || controller.signal.aborted
       report.unvisitedTargets = targets ? targets.length - visited : undefined
+    } else if (!values.reconcile && manifest) {
+      // Dry run of a manifest: price the targets through the same graph without
+      // claiming, enqueueing or writing anything.
+      report.claimed = 0
+      const dryRunOut = join(outputDir, 'dry-run.jsonl')
+      report.dryRunEvidence = dryRunOut
+      report.dryRunResult = await runGraphBackfill({
+        pool,
+        manifest,
+        out: dryRunOut,
+        write: false,
+        concurrency,
+        providerRps,
+        finalizedOnly: true,
+        signal: controller.signal
+      })
     } else if (!values.reconcile) {
       report.claimed = 0
       report.workerResult = { completed: 0, missing: 0, unresolved: 0, invalid: 0, errors: 0, deferred: dueBefore }

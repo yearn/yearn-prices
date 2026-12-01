@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { discoverRepairTargets } from '../../scripts/lib/historical-repair'
+import { dedupeHistoryRoots, discoverRepairTargets } from '../../scripts/lib/historical-repair'
 import { classifyRepairFailure, isExpectedUnresolved } from '../../scripts/repair-historical-prices'
 import type { RepairQueueDb } from '../../src/db/repair-queue'
 import { normalizeTokenAddress } from '../../src/utils/chains'
@@ -90,6 +90,47 @@ describe('historical repair discovery', () => {
 
     expect(result.inventorySelected).toBe(1)
     expect(result.targets).toContainEqual({ chainId: 1, token: normalizeTokenAddress(EXTRA), timestamp: previousDay })
+  })
+})
+
+describe('historical repair history discovery', () => {
+  it('keeps the earliest inception per token and drops unsupported chains', () => {
+    expect(
+      dedupeHistoryRoots([
+        { chainId: 1, token: EXTRA.toUpperCase().replace('0X', '0x'), since: 2_000 },
+        { chainId: 1, token: EXTRA, since: 1_000 },
+        { chainId: 999_999, token: ROOT, since: 1_000 },
+        { chainId: 1, token: ROOT, since: 0 }
+      ])
+    ).toEqual([{ chainId: 1, token: EXTRA, since: 1_000 }])
+  })
+
+  it('queries history holes newest first and counts them separately', async () => {
+    const previousDay = currentUtcDayEnd(nowUnix()) - 86_400
+    const { db, query } = dbFor([
+      { rows: [] },
+      { rows: [] },
+      { rows: [{ chain_id: '1', chain: 'ethereum', token: EXTRA, timestamp: new Date(previousDay * 1000) }] },
+      { rows: [] }
+    ])
+
+    const result = await discoverRepairTargets(db, [], 1, [{ chainId: 1, token: EXTRA, since: previousDay - 86_400 }])
+
+    expect(result.historySelected).toBe(1)
+    expect(result.targets).toEqual([{ chainId: 1, token: normalizeTokenAddress(EXTRA), timestamp: previousDay }])
+    const historySql = String(query.mock.calls[2][0])
+    expect(historySql).toContain('generate_series')
+    expect(historySql).toContain('ORDER BY r.timestamp DESC')
+    expect(historySql).toContain("q.last_outcome = 'invalid'")
+  })
+
+  it('skips the history query when no roots carry an inception time', async () => {
+    const { db, query } = dbFor([{ rows: [] }, { rows: [] }, { rows: [] }])
+
+    const result = await discoverRepairTargets(db, [], 1, [])
+
+    expect(result.historySelected).toBe(0)
+    expect(query.mock.calls.some((call) => String(call[0]).includes('generate_series'))).toBe(false)
   })
 })
 
