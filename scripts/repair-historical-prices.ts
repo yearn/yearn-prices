@@ -18,6 +18,10 @@ import {
   settleRepairFailure,
   settleRepairSuccess
 } from '../src/db/repair-queue'
+import { indexerDatabaseUrl } from '../src/indexer/cli'
+import { INDEXER_CHAINS } from '../src/indexer/config'
+import { createDexIndexerHistoricalSource } from '../src/sources/dex-indexer'
+import type { HistoricalPriceSource } from '../src/sources/types'
 import {
   createGraphBackfillRun,
   type GraphBackfillRun,
@@ -135,6 +139,7 @@ export async function processClaims(
     provider?: ReturnType<typeof offlineProvider>
     graphRun?: GraphBackfillRun
     graphBatchSize?: number
+    extraSources?: HistoricalPriceSource[]
   }
 ): Promise<RepairWorkerMetrics> {
   const metrics: RepairWorkerMetrics = { completed: 0, missing: 0, unresolved: 0, invalid: 0, errors: 0, deferred: 0 }
@@ -182,7 +187,8 @@ export async function processClaims(
         provider,
         run: options.graphRun,
         finalizedOnly: true,
-        signal: options.signal
+        signal: options.signal,
+        extraSources: options.extraSources
       })
       outcomes = readOutcomes(evidence)
       // Publish only target identities and bounded outcome categories. Full replay
@@ -286,9 +292,22 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       'graph-batch-size': { type: 'string', default: '50' },
       owner: { type: 'string', default: `historical-repair-${process.pid}` },
       out: { type: 'string' },
-      manifest: { type: 'string' }
+      manifest: { type: 'string' },
+      'dex-indexer': { type: 'boolean', default: false },
+      'dex-indexer-min-confidence': { type: 'string', default: '0.5' }
     }
   })
+  // Opt-in: the DEX indexer's daily closes (INDEXER_DATABASE_URL) as leg prices, recorded as source 'dex-indexer'.
+  const dexIndexer = values['dex-indexer']
+    ? createDexIndexerHistoricalSource(
+        indexerDatabaseUrl(process.env, process.env.INDEXER_DATABASE_URL !== undefined),
+        {
+          chains: new Set(Object.keys(INDEXER_CHAINS).map(Number)),
+          minConfidence: Number(values['dex-indexer-min-confidence'])
+        }
+      )
+    : null
+  const extraSources = dexIndexer ? [dexIndexer.source] : []
 
   const databaseUrl = process.env.DATABASE_URL
   if (!databaseUrl) throw new Error('DATABASE_URL is required')
@@ -420,7 +439,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
           run: graphRun,
           finalizedOnly: true,
           replaceDerived: true,
-          signal: controller.signal
+          signal: controller.signal,
+          extraSources
         })
         for (const field of Object.keys(totals) as Array<keyof GraphBackfillSummary>) totals[field] += summary[field]
         visited += batch.length
@@ -495,7 +515,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
           graphRun,
           graphBatchSize,
           evidenceDir: outputDir,
-          signal: controller.signal
+          signal: controller.signal,
+          extraSources
         })
         for (const key of Object.keys(totals) as Array<keyof RepairWorkerMetrics>) totals[key] += result[key]
         longestBatchMs = Math.max(longestBatchMs, Date.now() - batchStarted)
@@ -522,7 +543,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
         concurrency,
         providerRps,
         finalizedOnly: true,
-        signal: controller.signal
+        signal: controller.signal,
+        extraSources
       })
     } else if (!values.reconcile) {
       report.claimed = 0

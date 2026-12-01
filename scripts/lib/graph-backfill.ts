@@ -16,6 +16,7 @@ import {
 } from '../../src/sources'
 import type { GraphNode } from '../../src/sources/onchain/graph'
 import type { RecursivePriceTarget } from '../../src/sources/onchain/types'
+import type { HistoricalPriceSource } from '../../src/sources/types'
 import { preflightTokenCasings } from '../backfill-historical-gaps'
 import { storedTargetGuard } from './curve-lp-guard'
 import { graphGapReport, safePricingFailure } from './graph-gap-report'
@@ -74,6 +75,8 @@ export async function runGraphBackfill(options: {
    * these targets so the graph derives them again instead of reading the old rows.
    */
   replaceDerived?: boolean
+  /** Extra market sources for leg prices, tried after Chainlink/BOBS and before DeFiLlama aliases (e.g. the DEX indexer). */
+  extraSources?: HistoricalPriceSource[]
 }): Promise<GraphBackfillSummary> {
   const { pool, manifest, out, write } = options
   throwIfAborted(options.signal)
@@ -142,6 +145,7 @@ export async function runGraphBackfill(options: {
           createDefiLlamaHistoricalSource(provider),
           createChainlinkHistoricalSource(),
           ...(bobs ? [bobs] : []),
+          ...(options.extraSources ?? []),
           createDefiLlamaAliasHistoricalSource(provider)
         ],
         stored: run.stored,
