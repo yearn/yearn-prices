@@ -165,6 +165,15 @@ function score(
  * priced side holds at least the liquidity floor, combined liquidity-weighted.
  * A token priced below `minPropagationConfidence` is emitted but prices nothing.
  */
+/** Anchor confidence factor when no pool above the floor corroborates the feed. */
+export const ORACLE_ONLY_FACTOR = 0.6
+
+/** Anchor confidence factor from the gap between the DEX-only price and the feed. */
+export function anchorAgreement(gap: number): number {
+  const abs = Math.abs(gap)
+  return abs <= 0.02 ? 1 : abs <= 0.1 ? 0.8 : 0.5
+}
+
 export function priceGraph(
   anchors: AnchorPrice[],
   edges: PairEdge[],
@@ -195,6 +204,37 @@ export function priceGraph(
   }
   const confidenceOf = (token: string) => priced.get(token)?.confidence ?? 0
 
+  // DEX corroboration of each anchor, from pools against other anchors. It runs before propagation so
+  // children inherit the adjusted confidence: an oracle price with no on-chain liquidity behind it, or one
+  // the pools disagree with, is not a 1.0 price.
+  const anchorSet = new Set(anchors.map((anchor) => anchor.token))
+  const feedConfidence = new Map(anchors.map((anchor) => [anchor.token, anchor.confidence]))
+  for (const anchor of anchors) {
+    const list: Candidate[] = []
+    for (const edge of byToken.get(anchor.token) ?? []) {
+      const quote = edge.a === anchor.token ? edge.b : edge.a
+      if (!anchorSet.has(quote) || quote === anchor.token) continue
+      const quotePrice = anchors.find((item) => item.token === quote) as AnchorPrice
+      const candidate = candidateFrom(edge, quote, quotePrice.price, options.liquidityFloorUsd, anchor.price)
+      if (candidate) list.push(candidate)
+    }
+    const combined = combineCandidates(list, options.agreementTolerance)
+    const entry = priced.get(anchor.token) as TokenPrice
+    const base = feedConfidence.get(anchor.token) ?? 1
+    if (combined) {
+      const dex = score(anchor.token, combined, 1, list.length, (token) => feedConfidence.get(token) ?? 0, options)
+      entry.dexPrice = dex.price
+      entry.dexConfidence = dex.confidence
+      entry.liquidityUsd = dex.liquidityUsd
+      entry.sourcePools = [...entry.sourcePools, ...dex.sourcePools]
+      entry.confidence = base * anchorAgreement(dex.price / anchor.price - 1)
+      entry.factors = { feed: base, dexAgreement: anchorAgreement(dex.price / anchor.price - 1) }
+    } else {
+      entry.confidence = base * ORACLE_ONLY_FACTOR
+      entry.factors = { feed: base, oracleOnly: ORACLE_ONLY_FACTOR }
+    }
+  }
+
   let frontier = new Set(anchors.map((anchor) => anchor.token))
   for (let hop = 1; hop <= options.maxHops && frontier.size > 0; hop += 1) {
     const candidates = new Map<string, Candidate[]>()
@@ -222,26 +262,5 @@ export function priceGraph(
     frontier = next
   }
 
-  // Validation aid: what the DEX graph alone says about each anchor, from pools against other anchors.
-  const anchorSet = new Set(anchors.map((anchor) => anchor.token))
-  for (const anchor of anchors) {
-    const list: Candidate[] = []
-    for (const edge of byToken.get(anchor.token) ?? []) {
-      const quote = edge.a === anchor.token ? edge.b : edge.a
-      const quotePrice = priced.get(quote)
-      if (!anchorSet.has(quote) || quote === anchor.token || !quotePrice) continue
-      const candidate = candidateFrom(edge, quote, quotePrice.price, options.liquidityFloorUsd, anchor.price)
-      if (candidate) list.push(candidate)
-    }
-    const combined = combineCandidates(list, options.agreementTolerance)
-    const entry = priced.get(anchor.token)
-    if (entry && combined) {
-      const dex = score(anchor.token, combined, 1, list.length, confidenceOf, options)
-      entry.dexPrice = dex.price
-      entry.dexConfidence = dex.confidence
-      entry.liquidityUsd = dex.liquidityUsd
-      entry.sourcePools = [...entry.sourcePools, ...dex.sourcePools]
-    }
-  }
   return priced
 }

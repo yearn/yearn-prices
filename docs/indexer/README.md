@@ -97,7 +97,9 @@ interpolation search from the previous close), pools in the active set are
 read with Multicall:
 
 - active set: traded in the last 7 days, pools holding a watchlist token, and
-  pools whose TVL was above the floor at the previous close;
+  pools whose TVL was above the floor at the previous close. Pool TVL is
+  n × the smallest leg valued at a confident price, so dust WETH next to a
+  mispriced token does not keep a pool alive;
 - Uniswap v2: `getReserves`. v3: `slot0`, `liquidity`, both `balanceOf`s (no
   price when in-range liquidity is zero). Curve: `balances(i)`, `fee()`, then a
   second Multicall with `get_dy` both ways at 0.1% of the pool balance. Their
@@ -107,9 +109,14 @@ read with Multicall:
   and price from trades only.
 
 Multicall3 (`0xcA11…CA11`, mainnet block 14,353,601) is used where deployed,
-Multicall2 `tryAggregate(false, …)` (block 12,336,033) before it, and plain
-`eth_call` before both. An aggregate that fails as a whole is split in halves
-until the failing calls are isolated.
+Multicall2 `tryAggregate(false, …)` (block 12,336,033) before it, and
+Multicall1 `aggregate` (block 7,929,876) before that. Plain `eth_call` is used
+for blocks older than every configured deployment. Multicall1 reverts as a whole
+when any call reverts. Any aggregate that fails as a whole is split in halves
+until the failing calls are isolated, so a few reverting reads cost a few extra
+calls instead of the whole batch. For comparison, the first April 2021 runs used
+plain `eth_call` before Multicall2 and took 6.4k–8.1k calls per day; after
+Multicall2 a day takes ~90.
 
 ### USD graph
 
@@ -117,11 +124,16 @@ until the failing calls are isolated.
   ETH-quoted feeds × ETH/USD), read at the close block. Answers older than 2 days
   are rejected. Confidence is 0.8 past one day of age.
 - Hop n prices a token from pools pairing it with tokens priced at hop n−1,
-  where the priced side holds at least $20k. That is the service's existing
-  `MIN_QUOTE_LIQUIDITY_USD`. Rate: close spot when available, else the day's
-  filtered VWAP.
-- Candidates more than 5% from the liquidity-weighted median are dropped. The
-  rest are averaged, weighted by priced-side liquidity.
+  where the pool's depth is at least $20k. That is the service's existing
+  `MIN_QUOTE_LIQUIDITY_USD`. Depth is the smaller of the two sides in USD (the
+  priced side alone when the other balance is unknown). A drained pool holding
+  billions of one coin and dust of the other is shallow whichever side is
+  priced. Rate: close spot when available, else the day's filtered VWAP.
+- Curve stableswap coins below 0.5% of the pool's unit balance are treated as
+  drained, and their pairs are not price evidence. On 2026-10-25 the sUSD pool
+  held 21B sUSD against ~1,950 each of DAI/USDC/USDT and quoted USDC at 5.4M sUSD.
+- Candidates more than 5% from the depth-weighted median are dropped. The
+  rest are averaged, weighted by depth.
 - A token below confidence 0.4 is emitted but does not price further tokens.
   Max 4 hops.
 - Anchors keep the Chainlink price, and also get a DEX-only price from pools
@@ -133,7 +145,7 @@ Confidence is a product of factors, each stored in `details.factors`:
 
 | Factor | Range |
 |---|---|
-| liquidity: priced-side USD on a log scale, $20k → 0.3, $20M → 1 | 0.3–1 |
+| liquidity: summed pool depth on a log scale, $20k → 0.3, $20M → 1 | 0.3–1 |
 | hops from an anchor | 1, 0.9, 0.8, 0.65, 0.5 |
 | cross-pool agreement (dispersion and kept weight); a single pool scores 0.75 | 0.6–1 |
 | freshness: traded today 1, state changed 0.85, stale 0.5 | 0.5–1 |

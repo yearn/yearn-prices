@@ -115,6 +115,20 @@ export class IndexerStore {
     return rows.map(toPoolRecord)
   }
 
+  /** Which of `tokens` appear in any discovered pool (returns only the matching tokens). */
+  async tokensInPools(chainId: number, tokens: string[]): Promise<Set<string>> {
+    const found = new Set<string>()
+    for (const batch of chunk([...new Set(tokens)], 2_000)) {
+      const result = await executeSql<{ token: string }>(
+        this.connection,
+        sql`SELECT DISTINCT t AS token FROM dex.pools, unnest(tokens) AS t
+            WHERE chain_id = ${chainId} AND tokens && ${sql.param(batch)}::text[] AND t = ANY(${sql.param(batch)}::text[])`
+      )
+      for (const row of result.rows) found.add(row.token)
+    }
+    return found
+  }
+
   async poolCounts(chainId: number): Promise<Record<string, number>> {
     const rows = await executeSql<{ source: string; n: number }>(
       this.connection,
@@ -278,13 +292,28 @@ export class IndexerStore {
       .where(and(eq(dexDailyPrices.chainId, chainId), eq(dexDailyPrices.day, day)))
   }
 
-  async dailyPricesBetween(chainId: number, from: string, to: string, tokens?: string[]) {
-    const conditions = [eq(dexDailyPrices.chainId, chainId), gte(dexDailyPrices.day, from), lt(dexDailyPrices.day, to)]
-    if (tokens) conditions.push(inArray(dexDailyPrices.token, tokens))
-    return this.db
-      .select()
-      .from(dexDailyPrices)
-      .where(and(...conditions))
+  /** Price rows without the JSON/array columns, read one day at a time to keep each response small. */
+  async dailyPricesBetween(chainId: number, from: string, to: string) {
+    const rows = []
+    for (let day = from; day < to; day = nextDay(day)) {
+      rows.push(
+        ...(await this.db
+          .select({
+            token: dexDailyPrices.token,
+            day: dexDailyPrices.day,
+            timestamp: dexDailyPrices.timestamp,
+            price: dexDailyPrices.price,
+            confidence: dexDailyPrices.confidence,
+            liquidityUsd: dexDailyPrices.liquidityUsd,
+            method: dexDailyPrices.method,
+            hops: dexDailyPrices.hops,
+            dexPrice: dexDailyPrices.dexPrice
+          })
+          .from(dexDailyPrices)
+          .where(and(eq(dexDailyPrices.chainId, chainId), eq(dexDailyPrices.day, day))))
+      )
+    }
+    return rows
   }
 
   /** On-disk size per dex table (heap + indexes + toast). */
@@ -313,6 +342,10 @@ export class IndexerStore {
       dailyPrices: Number(row?.prices ?? 0)
     }
   }
+}
+
+function nextDay(day: string): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 }
 
 function toPoolRecord(row: typeof dexPools.$inferSelect): PoolRecord {

@@ -186,4 +186,21 @@ describe('priceGraph', () => {
     expect(priced.get(WETH)?.price).toBe(3000)
     expect(priced.get(WETH)?.dexPrice).toBeCloseTo(3000)
   })
+
+  it('lowers anchor confidence when no pool corroborates the feed or the pools disagree', () => {
+    const SUSD = '0x57ab1ec28d129707052df4df418d58a2d46d5f51'
+    const priced = priceGraph(
+      [
+        { token: USDC, price: 1, confidence: 1, source: 'chainlink:usdc' },
+        { token: WETH, price: 3000, confidence: 1, source: 'chainlink:eth' },
+        { token: SUSD, price: 0.37, confidence: 1, source: 'chainlink:susd' }
+      ],
+      // WETH/USDC pool says 3200: 6.7% above the feed.
+      [edge({ poolId: 'weth-usdc', a: USDC, b: WETH, spot: 1 / 3200, balanceA: 10_000_000, balanceB: 3_000 })],
+      DEFAULT_PRICING
+    )
+    expect(priced.get(SUSD)?.confidence).toBe(0.6)
+    expect(priced.get(SUSD)?.liquidityUsd).toBe(0)
+    expect(priced.get(WETH)?.confidence).toBe(0.8)
+  })
 })
