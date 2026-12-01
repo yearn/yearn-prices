@@ -38,7 +38,7 @@ snapshot the targets (see below).
 
 Anchors (tokens with a Chainlink feed) are compared on their DEX-only price,
 from pools against other anchors. Their stored price is the feed. Errors are
-|DEX / reference − 1|, one observation per day.
+the absolute value of DEX / reference − 1, one observation per day.
 
 | Token | 2021-05 vs DeFiLlama (median / p90 / max) | 2024-06 | 2026-11 | 2026-11 vs Chainlink (median / p90) |
 |---|---|---|---|---|
