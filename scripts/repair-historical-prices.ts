@@ -18,7 +18,13 @@ import {
   settleRepairFailure,
   settleRepairSuccess
 } from '../src/db/repair-queue'
-import { createGraphBackfillRun, type GraphBackfillRun, runGraphBackfill } from './lib/graph-backfill'
+import {
+  createGraphBackfillRun,
+  type GraphBackfillRun,
+  type GraphBackfillSummary,
+  runGraphBackfill,
+  storedTargetsOf
+} from './lib/graph-backfill'
 import { discoverRepairTargets, finalizedRepairKeys } from './lib/historical-repair'
 import { fetchYearnVaults } from './lib/kong-vaults'
 import { offlineProvider } from './lib/offline-provider'
@@ -272,6 +278,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       limit: { type: 'string', default: '100' },
       'recent-days': { type: 'string', default: '7' },
       'recent-only': { type: 'boolean', default: false },
+      reprice: { type: 'boolean', default: false },
       'budget-seconds': { type: 'string', default: '600' },
       'lease-seconds': { type: 'string', default: '1800' },
       concurrency: { type: 'string', default: '2' },
@@ -302,6 +309,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     throw new Error('--lease-seconds must exceed --budget-seconds by at least five minutes')
   if (values.manifest && values.reconcile) throw new Error('--manifest and --reconcile cannot be combined')
   if (values.manifest && values['recent-only']) throw new Error('--manifest defines its own day window')
+  if (values.reprice && !values.manifest) throw new Error('--reprice requires --manifest')
   const manifest = values.manifest ? parseManifest(readFileSync(resolve(values.manifest))) : undefined
   const targets: RepairTarget[] | undefined = manifest
     ? manifest.targets.map((target) => ({
@@ -320,6 +328,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     startedAt: new Date(started).toISOString(),
     mode: values.write ? 'write' : 'dry-run',
     reconcile: values.reconcile,
+    reprice: values.reprice,
     recentOnly: values['recent-only'],
     recentDays,
     manifestTargets: targets?.length
@@ -362,7 +371,67 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       ).rows[0]?.count ?? 0
     )
     report.dueBefore = dueBefore
-    if (values.write && !values.reconcile) {
+    if (values.reprice && manifest) {
+      // Re-price exact targets that may already have finalized rows. This bypasses
+      // the queue: finalized targets are never queued. Stored `derived` rows of the
+      // manifest targets are ignored as graph inputs and, with --write, archived to
+      // quarantined_token_prices and replaced in the same transaction.
+      const workDeadline = started + budgetSeconds * 1000 - Math.min(60_000, budgetSeconds * 100)
+      const provider = offlineProvider(providerRps, {
+        retryRateLimits: false,
+        timeoutMs: 5_000,
+        signal: controller.signal
+      })
+      const graphRun = createGraphBackfillRun(pool, true, storedTargetsOf(manifest.targets))
+      const totals: GraphBackfillSummary = {
+        inserted: 0,
+        wouldInsert: 0,
+        skippedConcurrentExisting: 0,
+        unresolved: 0,
+        rejectedImplausible: 0
+      }
+      report.repriceResult = totals
+      report.claimed = 0
+      let visited = 0
+      let longestBatchMs = 0
+      for (const [index, batch] of repairGraphBatches(targets!, graphBatchSize).entries()) {
+        if (controller.signal.aborted || Date.now() + longestBatchMs >= workDeadline) {
+          report.stoppedForBudget = true
+          break
+        }
+        const batchStarted = Date.now()
+        const summary = await runGraphBackfill({
+          pool,
+          manifest: parseManifest(
+            JSON.stringify({
+              version: 1,
+              targets: batch.map((target) => ({
+                chainId: target.chainId,
+                token: target.token,
+                eodTimestamp: target.timestamp
+              }))
+            })
+          ),
+          out: join(outputDir, `reprice-${index}.jsonl`),
+          write: values.write ?? false,
+          concurrency,
+          providerRps,
+          provider,
+          run: graphRun,
+          finalizedOnly: true,
+          replaceDerived: true,
+          signal: controller.signal
+        })
+        for (const field of Object.keys(totals) as Array<keyof GraphBackfillSummary>) totals[field] += summary[field]
+        visited += batch.length
+        longestBatchMs = Math.max(longestBatchMs, Date.now() - batchStarted)
+        report.visitedTargets = visited
+        report.longestBatchMs = longestBatchMs
+        saveReport()
+        console.info(JSON.stringify({ stage: 'reprice-progress', visited, of: targets!.length, ...totals }))
+      }
+      report.unvisitedTargets = targets!.length - visited
+    } else if (values.write && !values.reconcile) {
       // Stop taking new graph work before the abort deadline, allowing the active
       // group and its queue updates to finish without leasing a whole backlog.
       const workDeadline = started + budgetSeconds * 1000 - Math.min(60_000, budgetSeconds * 100)

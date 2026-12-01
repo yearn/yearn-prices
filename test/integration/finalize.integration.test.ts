@@ -103,6 +103,55 @@ describe('source-agnostic gap detection', () => {
   })
 })
 
+describe('re-pricing derived rows', () => {
+  const derived = (price: number) =>
+    target({ resolution: { price, symbol: 'LP', confidence: null, source: 'derived', observedTimestamp: EOD } })
+
+  afterEach(async () => {
+    await pool.query('TRUNCATE quarantined_token_prices')
+  })
+
+  it('keeps a finalized derived row unless asked to replace it', async () => {
+    await seedPrice('derived', 12.9)
+    const outcome = await finalizeBackfillTargets(backfillPool(), [derived(26.13)])
+    expect(outcome.skippedConcurrentExisting).toBe(1)
+    expect(Number((await priceRows())[0].price)).toBeCloseTo(12.9)
+  })
+
+  it('archives the old derived row and writes the new price, leaving other sources alone', async () => {
+    await seedPrice('derived', 12.9)
+    await seedPrice('enso', 25.8)
+
+    const outcome = await finalizeBackfillTargets(backfillPool(), [derived(26.13)], { replaceDerived: true })
+
+    expect(outcome.inserted).toBe(1)
+    const rows = await priceRows()
+    expect(rows.map((row) => [row.source, Number(row.price)])).toEqual([
+      ['derived', 26.13],
+      ['enso', 25.8]
+    ])
+    const archived = await pool.query('SELECT original_row, reason FROM quarantined_token_prices')
+    expect(archived.rows).toHaveLength(1)
+    expect(archived.rows[0].reason).toBe('replaced-derived-reprice')
+    expect(Number(archived.rows[0].original_row.price)).toBeCloseTo(12.9)
+    expect(archived.rows[0].original_row.source).toBe('derived')
+  })
+
+  it('does not archive anything in a dry run or for an unresolved target', async () => {
+    await seedPrice('derived', 12.9)
+
+    const dry = await finalizeBackfillTargets(backfillPool(), [derived(26.13)], { replaceDerived: true, dryRun: true })
+    const unresolved = await finalizeBackfillTargets(backfillPool(), [target({ resolution: null })], {
+      replaceDerived: true
+    })
+
+    expect(dry.inserted).toBe(1)
+    expect(unresolved.unresolved).toBe(1)
+    expect(Number((await priceRows())[0].price)).toBeCloseTo(12.9)
+    expect((await pool.query('SELECT count(*)::int AS n FROM quarantined_token_prices')).rows[0].n).toBe(0)
+  })
+})
+
 describe('finalization writes', () => {
   it('inserts the resolved price at the requested EOD, not the observed timestamp', async () => {
     const outcome = await finalizeBackfillTargets(backfillPool(), [target()])

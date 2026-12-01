@@ -80,6 +80,21 @@ bun run repair:historical --manifest targets.json --out dry-run-evidence
 bun run repair:historical --manifest targets.json --write --out repair-evidence
 ```
 
+```sh
+# Re-price exact targets that already have finalized derived rows (read-only, then write)
+bun run repair:historical --manifest targets.json --reprice --budget-seconds 1800 --lease-seconds 2100 --out reprice-dry
+bun run repair:historical --manifest targets.json --reprice --write --budget-seconds 1800 --lease-seconds 2100 --out reprice-write
+```
+
+`--reprice` bypasses the queue, because finalized targets are never queued. The
+graph ignores the manifest targets' own stored rows, so a target and anything in
+the manifest that depends on it are derived again rather than read back. With
+`--write`, each re-priced target's stored `derived` row is archived to
+`quarantined_token_prices` (reason `replaced-derived-reprice`) and replaced in the
+same locked transaction. Rows from other sources are never removed or overwritten.
+A target the graph cannot price keeps its existing row and is reported as
+unresolved. Evidence is written per batch as `<out>/reprice-<n>.jsonl`.
+
 Without `--write`, the worker reports queue depth without claiming targets. With
 `--manifest` and without `--write`, it also prices the manifest through the
 repair graph without claiming, enqueueing or writing, and records the outcomes

@@ -7,13 +7,24 @@ const key = (target: RecursivePriceTarget) => target.chainId + ':' + target.toke
 
 /** Existing rows are accepted database prices. Their EOD storage key is not
  * represented as a newly observed provider timestamp; that limitation is explicit. */
-export function storedHistoricalPrices(pool: QueryExecutor, options: { finalizedOnly?: boolean } = {}) {
+export function storedHistoricalPrices(
+  pool: QueryExecutor,
+  options: {
+    finalizedOnly?: boolean
+    /** Targets whose stored rows must not be used, because this run re-prices them. */
+    ignore?: (target: RecursivePriceTarget) => boolean
+  } = {}
+) {
   const cache = new Map<string, ResolvedPricePath | null>()
   return {
-    get: (target: RecursivePriceTarget) => cache.get(key(target)) ?? null,
+    get: (target: RecursivePriceTarget) => (options.ignore?.(target) ? null : (cache.get(key(target)) ?? null)),
     async prefetch(targets: RecursivePriceTarget[]) {
       const missing = [
-        ...new Map(targets.filter((target) => !cache.has(key(target))).map((target) => [key(target), target])).values()
+        ...new Map(
+          targets
+            .filter((target) => !options.ignore?.(target) && !cache.has(key(target)))
+            .map((target) => [key(target), target])
+        ).values()
       ]
       for (const group of chunk(missing, 1000)) {
         const rows = await getBatchHistoricalPrices(
