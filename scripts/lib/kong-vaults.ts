@@ -14,6 +14,8 @@ export interface NormalizedVault {
   isRetired: boolean
   isHidden: boolean
   tvl: number
+  /** Unix time the vault was deployed, when Kong reports it. */
+  inceptTime: number | null
 }
 
 export async function fetchYearnVaults(): Promise<NormalizedVault[]> {
@@ -44,7 +46,11 @@ export async function fetchYearnVaults(): Promise<NormalizedVault[]> {
         decimals: item.decimals,
         isRetired: item.isRetired === true,
         isHidden: item.isHidden === true,
-        tvl: item.tvl ?? 0
+        tvl: item.tvl ?? 0,
+        inceptTime:
+          typeof item.inceptTime === 'number' && Number.isSafeInteger(item.inceptTime) && item.inceptTime > 0
+            ? item.inceptTime
+            : null
       })
     } catch (error) {
       console.warn(`skip:kong-vault ${item.chainId}:${item.address}`, error)

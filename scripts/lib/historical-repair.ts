@@ -26,6 +26,26 @@ export function dedupeRepairTargets(targets: RepairTarget[]): RepairTarget[] {
 
 export const finalizedRepairKeys = readFinalizedRepairKeys
 
+/** A token whose daily history is expected from `since` (vault inception) through the last closed day. */
+export interface HistoryRoot {
+  chainId: number
+  token: string
+  since: number
+}
+
+/** Earliest `since` per chain/token, for supported chains only. */
+export function dedupeHistoryRoots(roots: HistoryRoot[]): HistoryRoot[] {
+  const unique = new Map<string, HistoryRoot>()
+  for (const root of roots) {
+    if (!chainIdToName(root.chainId) || !Number.isSafeInteger(root.since) || root.since <= 0) continue
+    const token = root.token.toLowerCase()
+    const key = `${root.chainId}:${token}`
+    const previous = unique.get(key)
+    if (!previous || root.since < previous.since) unique.set(key, { chainId: root.chainId, token, since: root.since })
+  }
+  return [...unique.values()].sort((a, b) => a.chainId - b.chainId || a.token.localeCompare(b.token))
+}
+
 /**
  * Discovery is bounded per run and skips targets already queued or finalized.
  * Once a page is enqueued it is excluded from the next run, so an unresolved
@@ -34,12 +54,14 @@ export const finalizedRepairKeys = readFinalizedRepairKeys
 export async function discoverRepairTargets(
   db: RepairQueueDb,
   roots: RepairTarget[],
-  recentClosedDays: number
+  recentClosedDays: number,
+  historyRoots: HistoryRoot[] = []
 ): Promise<{
   targets: RepairTarget[]
   finalized: number
   provisionalSelected: number
   inventorySelected: number
+  historySelected: number
   misalignedSkipped: number
   discoveryLimit: number
 }> {
@@ -53,16 +75,36 @@ export async function discoverRepairTargets(
   const extras: RepairTarget[] = []
   const counts: number[] = []
   let misalignedSkipped = 0
-  for (const kind of ['provisional', 'inventory'] as const) {
-    // Both alternatives are fixed SQL. User input is passed only as parameters.
+  const history = dedupeHistoryRoots(historyRoots)
+  for (const kind of ['provisional', 'inventory', 'history'] as const) {
+    if (kind === 'history' && history.length === 0) {
+      counts.push(0)
+      continue
+    }
+    // All alternatives are fixed SQL. User input is passed only as parameters.
     const candidates =
       kind === 'provisional'
         ? sql`SELECT DISTINCT c.chain_id, c.chain, lower(p.token) AS token, p.timestamp
          FROM token_prices p JOIN chains c ON p.chain = c.chain
          WHERE p.finalized = FALSE AND p.timestamp < to_timestamp(${todayEnd})`
-        : sql`SELECT c.chain_id, c.chain, i.token, i.timestamp
+        : kind === 'inventory'
+          ? sql`SELECT c.chain_id, c.chain, i.token, i.timestamp
          FROM historical_price_gap_inventory i JOIN chains c ON i.chain_id = c.chain_id
          WHERE i.timestamp < to_timestamp(${todayEnd})`
+          : // Every closed day since the root's vault went live. This finds holes the
+            // inventory never recorded (days no backfill manifest covered) and days
+            // before a token's first stored price, for retired vaults too.
+            sql`SELECT c.chain_id, c.chain, r.token, d.timestamp
+         FROM jsonb_to_recordset(${JSON.stringify(history)}::jsonb) AS r("chainId" bigint, token text, since bigint)
+         JOIN chains c ON c.chain_id = r."chainId"
+         CROSS JOIN LATERAL generate_series(
+           to_timestamp(floor(r.since / 86400)::bigint * 86400 + 86399),
+           to_timestamp(${todayEnd - 86_400}),
+           INTERVAL '1 day'
+         ) AS d(timestamp)`
+    // Recent history first: the 7-day window already covers the newest days, and a
+    // bounded page per reconcile then walks backwards through older holes.
+    const order = kind === 'history' ? sql`r.timestamp DESC` : sql`r.timestamp`
     const result = await executeSql<Row>(
       db,
       sql`WITH chains AS (
@@ -72,7 +114,9 @@ export async function discoverRepairTargets(
        WHERE NOT EXISTS (
          SELECT 1 FROM historical_price_repair_queue q
          WHERE q.chain_id = r.chain_id AND q.token = r.token AND q.timestamp = r.timestamp
-           AND q.completed_at IS NULL
+           -- A parked invalid target is not reopened by enqueue, so rediscovering it
+           -- would only take a slot in this bounded page on every reconcile.
+           AND (q.completed_at IS NULL OR q.last_outcome = 'invalid')
        ) AND NOT EXISTS (
          SELECT 1 FROM token_prices tp
          WHERE tp.chain = r.chain AND lower(tp.token) = r.token AND tp.timestamp = r.timestamp
@@ -80,7 +124,7 @@ export async function discoverRepairTargets(
            AND tp.price::text NOT IN ('NaN', 'Infinity', '-Infinity')
            AND ${NOT_REJECTED_PRICE_SQL}
        )
-       ORDER BY r.timestamp, r.chain_id, r.token LIMIT ${REPAIR_DISCOVERY_LIMIT}`
+       ORDER BY ${order}, r.chain_id, r.token LIMIT ${REPAIR_DISCOVERY_LIMIT}`
     )
     counts.push(result.rows.length)
     for (const row of result.rows) {
@@ -108,6 +152,7 @@ export async function discoverRepairTargets(
     finalized: finalized.size,
     provisionalSelected: counts[0],
     inventorySelected: counts[1],
+    historySelected: counts[2],
     misalignedSkipped,
     discoveryLimit: REPAIR_DISCOVERY_LIMIT
   }

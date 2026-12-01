@@ -136,6 +136,7 @@ export interface KongVaultListItem {
   isRetired?: boolean | null
   isHidden?: boolean | null
   tvl?: number | null
+  inceptTime?: number | null
   asset?: {
     address: string
     symbol?: string | null

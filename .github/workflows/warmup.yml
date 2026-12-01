@@ -18,7 +18,7 @@ permissions:
 jobs:
   repair:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     concurrency:
       group: yearn-prices-warmup
       cancel-in-progress: false
@@ -39,5 +39,8 @@ jobs:
       - name: Reconcile historical repair targets
         if: github.event.schedule == '30 0 * * *' || (github.event_name == 'workflow_dispatch' && inputs.reconcile)
         run: bun run repair:historical --reconcile --write
+      # GitHub starts this schedule only a few times a day, so each run works the
+      # queue until its budget is spent rather than stopping after one claim.
+      # --lease-seconds must exceed --budget-seconds by at least five minutes.
       - name: Repair due targets
-        run: bun run repair:historical --write --limit 100 --budget-seconds 600
+        run: bun run repair:historical --write --limit 5000 --budget-seconds 1500 --lease-seconds 1800

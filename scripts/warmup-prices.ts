@@ -171,7 +171,8 @@ function chainlinkFeedVaults(chainId: number): NormalizedVault[] {
       decimals: 18,
       isRetired: false,
       isHidden: false,
-      tvl: 0
+      tvl: 0,
+      inceptTime: null
     }
   })
 }
