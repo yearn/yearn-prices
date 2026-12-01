@@ -1,5 +1,10 @@
 import { getChainClient } from '../clients/rpc'
-import { createChainlinkSpotSource, createDefiLlamaSpotSource, createEnsoSpotSource } from '../sources'
+import {
+  createChainlinkSpotSource,
+  createDefiLlamaSpotSource,
+  createEnsoSpotSource,
+  createOptionalLiveCoinWatchSpotSource
+} from '../sources'
 import { createCurveLpGuard, type PlausibleQuote } from '../sources/defillama/lp-guard'
 import { createOnchainSpotSource } from '../sources/onchain'
 import type { SpotPrice, SpotPriceSource } from '../sources/types'
@@ -8,7 +13,8 @@ import type { Env } from '../types'
 import { createMarketPriceResolver } from './market-price'
 import { SourceRegistry } from './source-registry'
 
-const isGuardedSource = (source: SpotPriceSource) => source.name === 'enso' || source.name === 'defillama'
+const isGuardedSource = (source: SpotPriceSource) =>
+  source.name === 'enso' || source.name === 'defillama' || source.name === 'livecoinwatch'
 
 /**
  * Prices an on-chain adapter's child tokens with the market sources only. It
@@ -27,6 +33,10 @@ export function createSpotSources(env: Env): SpotPriceSource[] {
   // A missing key must leave DeFiLlama, Chainlink and on-chain derivation usable.
   if (env.ENSO_API_KEY) marketSources.push(createEnsoSpotSource(env.ENSO_API_KEY))
   marketSources.push(createDefiLlamaSpotSource(), createChainlinkSpotSource({ env }))
+  // LiveCoinWatch spends a daily credit per uncached lookup, so it only sees
+  // tokens the free market sources missed. Without a key it is not registered.
+  const livecoinwatch = createOptionalLiveCoinWatchSpotSource(env)
+  if (livecoinwatch) marketSources.push(livecoinwatch)
 
   return [
     ...marketSources,

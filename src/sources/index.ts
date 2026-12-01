@@ -7,6 +7,12 @@ export {
   DEFILLAMA_UNSUPPORTED_CHAINS
 } from './defillama'
 export { createEnsoSpotSource } from './enso'
+export {
+  createLiveCoinWatchHistoricalSource,
+  createLiveCoinWatchSpotSource,
+  createOptionalLiveCoinWatchHistoricalSource,
+  createOptionalLiveCoinWatchSpotSource
+} from './livecoinwatch'
 export { createOnchainHistoricalSource, createOnchainSpotSource, resolveCurrentFallback } from './onchain'
 export type {
   HistoricalPrice,

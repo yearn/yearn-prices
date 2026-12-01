@@ -17,7 +17,7 @@ cp .env.example .dev.vars   # wrangler dev reads secrets from .dev.vars
 cp .env.example .env        # scripts (warmup, backfill, migrate) read from .env via dotenv
 ```
 
-Fill in `.dev.vars` and `.env` with real values: a `DATABASE_URL`, one `API_KEY_*` per consumer, and an `RPC_URL_<chainId>` per supported chain. `ENSO_API_KEY` enables the optional Enso source. Both files are gitignored — never commit them.
+Fill in `.dev.vars` and `.env` with real values: a `DATABASE_URL`, one `API_KEY_*` per consumer, and an `RPC_URL_<chainId>` per supported chain. `ENSO_API_KEY` enables the optional Enso source and `LIVECOINWATCH_API_KEY` the optional LiveCoinWatch fallback. Both files are gitignored — never commit them.
 
 Local Neon (Postgres 16 + serverless HTTP proxy, no cloud project):
 
@@ -120,12 +120,39 @@ Full route reference, request/response shapes, error codes, and caching behavior
 
 ## Price sources
 
-- **Spot prices**: Enso when configured, then batched DeFiLlama current prices, Chainlink feeds, and recursive on-chain derivation. Underlying tokens use the same market sources. Spot results are not written to historical storage.
+- **Spot prices**: Enso when configured, then batched DeFiLlama current prices, Chainlink feeds, LiveCoinWatch when configured, and recursive on-chain derivation. Underlying tokens use the same market sources. Spot results are not written to historical storage.
 - **Historical prices**: stored prices with batched DeFiLlama read-through. Daily reconciliation admits recent Yearn gaps and closed provisional observations to a durable repair queue; validated graph reconstruction finalizes them offline. API reads do not enqueue arbitrary misses. Today is fetched live and remains provisional.
 
 Chain 4663 (Robinhood) has no DefiLlama coverage. Warmup writes WETH/USDG/USDC/USDT from Chainlink (`bun run warmup -- --chain 4663`).
 
 Historical repair now runs through `scripts/repair-historical-prices.ts`: bounded due work every 15 minutes and daily discovery reconciliation. Existing warmup and backfill commands remain available for manual operations. See the [targeted repair runbook](docs/historical-pricing/targeted-repair.md).
+
+### LiveCoinWatch
+
+[LiveCoinWatch](https://livecoinwatch.github.io/lcw-api-docs/) is an optional
+fallback, enabled only when `LIVECOINWATCH_API_KEY` is set. Every request costs
+one credit against a daily allowance (10,000 on the free key, reset at UTC
+midnight), so it sits after Enso, DeFiLlama and Chainlink and before on-chain
+derivation:
+
+- Spot: `POST /coins/contract` by LiveCoinWatch platform code and contract
+  address (1 credit). Rates are cached per isolate for one minute and unlisted
+  contracts for six hours. A contract can resolve to its underlying coin (WETH
+  resolves to ETH), so the source returns no symbol. The Curve LP guard applies
+  as it does to Enso and DeFiLlama.
+- Historical (registry only; not wired into graph repair): `/coins/contract`
+  to find the coin code (cached for a day), then `POST /coins/single/history`
+  over the six hours ending at the target (1 credit). The latest point at or
+  before the target is returned with its own time.
+- Chains: Ethereum, Optimism, Gnosis, Polygon, Sonic, Fantom, Base, Arbitrum,
+  Berachain, HyperEVM and Robinhood. Katana has no LiveCoinWatch platform and is
+  skipped.
+- A 429 is not retried. It closes a shared gate until the UTC credit reset
+  (or `Retry-After`), capped at one hour, and the resolver falls through to the
+  next source.
+
+Public-facing use of LiveCoinWatch data requires attribution under their API
+terms.
 
 Provider cooldowns, archive RPC failover, optional ypriceAPI
 configuration, and the research behind these choices are described in the

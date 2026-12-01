@@ -138,6 +138,10 @@ export interface FetchJsonConfig {
   service: string
   rateLimiter: SlidingWindowRateLimiter
   headers?: Record<string, string>
+  // Defaults to GET. Providers with a POST-only JSON API (LiveCoinWatch) pass
+  // the method and a serialized body; every retry resends the same body.
+  method?: 'GET' | 'POST'
+  body?: string
   onRetry?: (attempt: number, delayMs: number, url: string, status: number) => void
   // Called for every 429 response, including a terminal response that will not be retried.
   onRateLimit?: (retryAfterMs: number | null, url: string, status: number) => void
@@ -204,6 +208,8 @@ function requestInit(config: FetchJsonConfig): RequestInit {
     // Workers rejects redirect: 'error'. A 3xx is surfaced as a failed
     // response below, so provider credentials never follow a Location.
     redirect: 'manual',
+    ...(config.method ? { method: config.method } : {}),
+    ...(config.body !== undefined ? { body: config.body } : {}),
     ...(config.headers ? { headers: config.headers } : {}),
     ...(signal ? { signal } : {})
   }
