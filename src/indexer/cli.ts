@@ -6,7 +6,7 @@ import { IndexerStore } from './db/store'
 import type { PoolRecord, TokenInfo } from './dex/types'
 import { type DayStats, dayStartOf, dayString, processDay } from './ingest/day'
 import { discoverPools } from './ingest/discover'
-import { createIndexerRpc } from './rpc/client'
+import { createIndexerRpc, indexerRpcSource } from './rpc/client'
 
 const LOCAL_DB = 'postgres://postgres:postgres@db.localtest.me:54329/price_service'
 const LOCAL_HOSTS = new Set(['db.localtest.me', 'localhost', '127.0.0.1'])
@@ -25,6 +25,8 @@ Options:
                            tokens get a close-state read every day
   --force                  Re-process days that are already complete
   --no-discover            Skip the discovery catch-up before run
+  --allow-shared-rpc       Allow a run longer than --max-shared-rpc-days (default 14) on the live Worker's
+                           RPC_URL_<id>; set INDEXER_RPC_URL_<id> to give the indexer its own endpoint instead
 
 The indexer writes only to the dex schema of INDEXER_DATABASE_URL (default: the local
 docker-compose database). A non-local database is refused unless --allow-remote-db is given.
@@ -99,6 +101,14 @@ async function main(): Promise<void> {
       const to = flags.get('to')
       if (typeof from !== 'string' || typeof to !== 'string') throw new Error('run needs --from and --to (YYYY-MM-DD)')
       if (!flags.has('no-discover')) await discoverPools(rpc, store, chain, await rpc.blockNumber())
+      // The shared RPC_URL_<id> is the live Worker's endpoint: keep runs on it small unless told otherwise.
+      const sharedLimit = Number(flags.get('max-shared-rpc-days') ?? 14)
+      const runDays = daysBetween(from, to).length
+      if (indexerRpcSource(chainId).shared && runDays > sharedLimit && !flags.has('allow-shared-rpc')) {
+        throw new Error(
+          `run covers ${runDays} days on the shared RPC_URL_${chainId}; set INDEXER_RPC_URL_${chainId} or pass --allow-shared-rpc`
+        )
+      }
       const watchlist = loadWatchlist(flags.get('watchlist') as string | undefined)
       // Bridged anchors on other chains read mainnet Chainlink at the same close.
       const mainnet = chainId === 1 ? undefined : createIndexerRpc(1)

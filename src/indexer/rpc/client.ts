@@ -100,9 +100,19 @@ export async function withTransientRetry<T>(metrics: RpcMetrics, run: () => Prom
 
 const hex = (value: number) => `0x${value.toString(16)}` as Hex
 
+/**
+ * The indexer's own RPC: INDEXER_RPC_URL_<chainId> when set (a key separate
+ * from the live Worker's, so a backfill can never throttle or exhaust it),
+ * otherwise the shared RPC_URL_<chainId>.
+ */
+export function indexerRpcSource(chainId: number, env: Record<string, string | undefined> = process.env) {
+  const dedicated = env[`INDEXER_RPC_URL_${chainId}`]
+  return dedicated ? { shared: false, env: { [`RPC_URL_${chainId}`]: dedicated } } : { shared: true, env }
+}
+
 export function createIndexerRpc(chainId: number, client?: PublicClient | null): IndexerRpc {
-  const viem = client ?? getChainClient(chainId)
-  if (!viem) throw new Error(`RPC_URL_${chainId} is not configured`)
+  const viem = client ?? getChainClient(chainId, indexerRpcSource(chainId).env)
+  if (!viem) throw new Error(`INDEXER_RPC_URL_${chainId} / RPC_URL_${chainId} is not configured`)
   const metrics = new RpcMetrics()
   const timestamps = new Map<number, number>()
 

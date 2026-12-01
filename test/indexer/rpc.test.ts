@@ -183,3 +183,17 @@ describe('findBlockAtOrBefore', () => {
     expect(block).toBe(15_000)
   })
 })
+
+describe('indexerRpcSource', () => {
+  it('prefers a dedicated INDEXER_RPC_URL_<id> over the live RPC_URL_<id>', async () => {
+    const { indexerRpcSource } = await import('../../src/indexer/rpc/client')
+    expect(indexerRpcSource(8453, { RPC_URL_8453: 'https://live' })).toEqual({
+      shared: true,
+      env: { RPC_URL_8453: 'https://live' }
+    })
+    expect(indexerRpcSource(8453, { RPC_URL_8453: 'https://live', INDEXER_RPC_URL_8453: 'https://own' })).toEqual({
+      shared: false,
+      env: { RPC_URL_8453: 'https://own' }
+    })
+  })
+})
