@@ -101,6 +101,64 @@ describe('LiveCoinWatch sources', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
+    it('treats the live 400 "unknown coin address" answer as a cached miss', async () => {
+      // Exact payload LiveCoinWatch returns for an unlisted contract.
+      fetchMock.mockResolvedValue(
+        response(400, {
+          error: { code: 400, status: 'Bad request', description: 'Unknown or inactive coin address.' }
+        })
+      )
+      const spot = createLiveCoinWatchSpotSource(KEY, client())
+      const historical = createLiveCoinWatchHistoricalSource(KEY, client())
+
+      await expect(spot.getSpotPrice(1, YFI)).resolves.toBeNull()
+      await expect(spot.getSpotPrice(1, YFI)).resolves.toBeNull()
+      await expect(historical.getHistoricalPrice(1, YFI, 1_735_689_599)).resolves.toBeNull()
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not cache an unknown-platform 400 as a token miss', async () => {
+      fetchMock.mockResolvedValue(
+        response(400, { error: { code: 400, status: 'Bad request', description: 'Unknown platform code.' } })
+      )
+      const source = createLiveCoinWatchSpotSource(KEY, client())
+
+      await expect(source.getSpotPrice(1, YFI)).rejects.toMatchObject({ code: 'INTERNAL_ERROR', responseStatus: 400 })
+      await expect(source.getSpotPrice(1, YFI)).rejects.toMatchObject({ responseStatus: 400 })
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('does not cache a 400 with an unreadable body as a token miss', async () => {
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status: 400,
+        headers: new Headers(),
+        json: async () => {
+          throw new SyntaxError('bad json')
+        }
+      } as unknown as Response)
+      const source = createLiveCoinWatchSpotSource(KEY, client())
+
+      await expect(source.getSpotPrice(1, YFI)).rejects.toMatchObject({ responseStatus: 400 })
+      await expect(source.getSpotPrice(1, YFI)).rejects.toMatchObject({ responseStatus: 400 })
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('sends one lowercase address for any input casing', async () => {
+      // LiveCoinWatch matches contracts case-insensitively (checked live), so a
+      // checksummed and a lowercase request for WETH share one cache entry.
+      fetchMock.mockResolvedValue(response(200, { code: 'ETH', rate: 1693 }))
+      const source = createLiveCoinWatchSpotSource(KEY, client())
+
+      await source.getSpotPrice(1, WETH)
+      await source.getSpotPrice(1, WETH.toLowerCase())
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(requestOf(fetchMock.mock.calls[0]).body.address).toBe('0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2')
+    })
+
     it('returns null for a missing or non-positive rate', async () => {
       fetchMock.mockResolvedValueOnce(response(200, { code: 'YFI', rate: null }))
       await expect(createLiveCoinWatchSpotSource(KEY, client()).getSpotPrice(1, YFI)).resolves.toBeNull()

@@ -28,8 +28,12 @@ export function livecoinwatchPlatform(chainId: number): string | undefined {
 export const SPOT_RATE_TTL_MS = 60_000
 /** A contract's coin code is stable; it only needs an occasional refresh. */
 export const CODE_TTL_MS = 24 * 60 * 60 * 1000
-/** An unlisted contract is not re-checked for six hours, to save credits. */
-export const MISSING_TTL_MS = 6 * 60 * 60 * 1000
+/**
+ * An unlisted contract is not re-checked for a day. Most tokens that reach this
+ * last market fallback are unlisted Yearn vault tokens, and a contract rarely
+ * becomes listed, so a day keeps misses to one credit per token per isolate.
+ */
+export const MISSING_TTL_MS = 24 * 60 * 60 * 1000
 const MAX_ENTRIES = 2_048
 
 export type ContractLookup =
@@ -66,8 +70,8 @@ export interface LookupOptions {
 
 /**
  * Resolves a contract to its LiveCoinWatch coin (one credit when not cached).
- * A 404 or a payload without a coin code is a successful "not listed" answer
- * and is cached; transport, 429 and 5xx failures throw and are not cached.
+ * A 400 "Unknown or inactive coin address.", a 404 or a payload without a coin
+ * code is a successful "not listed" answer and is cached; transport, 429 and 5xx failures throw and are not cached.
  */
 export async function lookupContract(
   client: LiveCoinWatchClient,
@@ -112,7 +116,11 @@ export async function lookupContract(
   }
 }
 
-/** Lowercase 0x address, or null for anything LiveCoinWatch cannot look up. */
+/**
+ * Lowercase 0x address, or null for anything LiveCoinWatch cannot look up.
+ * Contract matching is case-insensitive: checked live with lowercase,
+ * EIP-55 and upper-case hex forms of the same contracts on several platforms.
+ */
 export function normalizeAddress(token: unknown): string | null {
   if (typeof token !== 'string') return null
   const address = token.toLowerCase()

@@ -17,6 +17,19 @@ export function msUntilUtcMidnight(now = Date.now()): number {
   return next.getTime() - now
 }
 
+/**
+ * `/coins/contract` answers an unlisted contract with HTTP 400 and this
+ * description. Other 400s, such as "Unknown platform code.", are configuration
+ * errors and must not be cached as a token miss.
+ */
+export const UNKNOWN_COIN_ADDRESS = 'Unknown or inactive coin address.'
+
+export function isUnknownCoinAddress(status: number, payload: unknown): boolean {
+  if (status !== 400 || payload === null || typeof payload !== 'object') return false
+  const error = (payload as { error?: { description?: unknown } }).error
+  return typeof error?.description === 'string' && error.description.trim() === UNKNOWN_COIN_ADDRESS
+}
+
 export interface LiveCoinWatchCoin {
   code?: string
   rate?: number | null
@@ -64,6 +77,7 @@ export class LiveCoinWatchClient {
       body: JSON.stringify(body),
       headers: { 'content-type': 'application/json', accept: 'application/json', 'x-api-key': this.apiKey },
       notFoundAsError: true,
+      isNotFoundResponse: isUnknownCoinAddress,
       // A 429 is either a burst limit or an exhausted daily allowance. LCW
       // documents no Retry-After, so without one the shared gate closes until
       // the UTC-midnight reset, bounded by the one-hour operational ceiling.

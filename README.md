@@ -137,7 +137,7 @@ derivation:
 
 - Spot: `POST /coins/contract` by LiveCoinWatch platform code and contract
   address (1 credit). Rates are cached per isolate for one minute and unlisted
-  contracts for six hours. A contract can resolve to its underlying coin (WETH
+  contracts (HTTP 400 "Unknown or inactive coin address.") for a day. A contract can resolve to its underlying coin (WETH
   resolves to ETH), so the source returns no symbol. The Curve LP guard applies
   as it does to Enso and DeFiLlama.
 - Historical (registry only; not wired into graph repair): `/coins/contract`
