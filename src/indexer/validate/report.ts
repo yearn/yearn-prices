@@ -268,9 +268,7 @@ export async function runValidation(
       if (bucket) byBucket[bucket[0]] += 1
     }
     const queueTokens = [...new Set(rows.map(([token]) => token))]
-    const pooled = new Set<string>()
-    for (const pool of await store.poolsWithTokens(chainId, queueTokens))
-      for (const token of pool.tokens) pooled.add(token)
+    const pooled = await store.tokensInPools(chainId, queueTokens)
     queue = {
       rows: rows.length,
       priced,

@@ -137,7 +137,15 @@ Multicall2 a day takes ~90.
 - A token below confidence 0.4 is emitted but does not price further tokens.
   Max 4 hops.
 - Anchors keep the Chainlink price, and also get a DEX-only price from pools
-  against other anchors (`dex_price`). The validation uses it.
+  against other anchors (`dex_price`). This is computed before propagation. An
+  anchor's confidence is the feed's (1, or 0.8 past a day of age) times its DEX
+  corroboration:
+  - × 0.6 when no pool above the floor backs it (oracle-only, liquidity 0);
+  - × 0.8 when the DEX price is more than 2% from the feed;
+  - × 0.5 when it is more than 10% away.
+
+  sUSD in late 2026 is the case this catches. Its Chainlink-derived price is
+  $0.37, while its only deep Curve pool is drained.
 
 ### Confidence
 
