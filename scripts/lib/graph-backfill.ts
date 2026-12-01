@@ -15,6 +15,7 @@ import {
   createOptionalBobsHistoricalSource
 } from '../../src/sources'
 import type { GraphNode } from '../../src/sources/onchain/graph'
+import type { RecursivePriceTarget } from '../../src/sources/onchain/types'
 import { preflightTokenCasings } from '../backfill-historical-gaps'
 import { storedTargetGuard } from './curve-lp-guard'
 import { graphGapReport, safePricingFailure } from './graph-gap-report'
@@ -22,13 +23,27 @@ import { createGraphReplaySession, replayGraph } from './graph-replay'
 import { offlineProvider } from './offline-provider'
 import { storedHistoricalPrices } from './stored-historical-prices'
 
-export function createGraphBackfillRun(pool: ReturnType<typeof createPool>, finalizedOnly = false) {
+export function createGraphBackfillRun(
+  pool: ReturnType<typeof createPool>,
+  finalizedOnly = false,
+  ignoreStored?: (target: RecursivePriceTarget) => boolean
+) {
   return {
     session: createGraphReplaySession(),
-    stored: storedHistoricalPrices(pool, { finalizedOnly })
+    stored: storedHistoricalPrices(pool, { finalizedOnly, ignore: ignoreStored })
   }
 }
 export type GraphBackfillRun = ReturnType<typeof createGraphBackfillRun>
+
+/** Matches graph nodes for exactly these manifest targets (chain, token, day). */
+export function storedTargetsOf(
+  targets: Array<{ chainId: number; token: string; eodTimestamp: number }>
+): (target: RecursivePriceTarget) => boolean {
+  const keys = new Set(
+    targets.map((target) => `${target.chainId}:${target.token.toLowerCase()}:${target.eodTimestamp}`)
+  )
+  return (target) => keys.has(`${target.chainId}:${target.token.toLowerCase()}:${target.timestamp}`)
+}
 
 export interface GraphBackfillSummary {
   inserted: number
@@ -53,6 +68,12 @@ export async function runGraphBackfill(options: {
   finalizedOnly?: boolean
   signal?: AbortSignal
   run?: GraphBackfillRun
+  /**
+   * Re-price every manifest target, including targets that already have rows, and
+   * replace their stored `derived` rows. The run's stored-price reader must ignore
+   * these targets so the graph derives them again instead of reading the old rows.
+   */
+  replaceDerived?: boolean
 }): Promise<GraphBackfillSummary> {
   const { pool, manifest, out, write } = options
   throwIfAborted(options.signal)
@@ -80,14 +101,15 @@ export async function runGraphBackfill(options: {
     const priced = await readPricedKeys(pool, manifest.targets, EXACT_READ_CHUNK_SIZE, {
       finalizedOnly: options.finalizedOnly
     })
-    const pending = manifest.targets.filter(
-      (target) => !priced.has(priceKey(target.chain, target.token, target.eodTimestamp))
-    )
+    const pending = options.replaceDerived
+      ? manifest.targets
+      : manifest.targets.filter((target) => !priced.has(priceKey(target.chain, target.token, target.eodTimestamp)))
     emit({ type: 'existing', skipped: manifest.targets.length - pending.length })
     log('existing', { skipped: manifest.targets.length - pending.length, pending: pending.length })
-    for (const target of manifest.targets)
-      if (priced.has(priceKey(target.chain, target.token, target.eodTimestamp)))
-        emit(targetOutcome(target, 'skipped_existing'))
+    if (!options.replaceDerived)
+      for (const target of manifest.targets)
+        if (priced.has(priceKey(target.chain, target.token, target.eodTimestamp)))
+          emit(targetOutcome(target, 'skipped_existing'))
     let summary: GraphBackfillSummary = {
       inserted: 0,
       wouldInsert: 0,
@@ -96,7 +118,13 @@ export async function runGraphBackfill(options: {
       rejectedImplausible: 0
     }
     if (pending.length) {
-      const run = options.run ?? createGraphBackfillRun(pool, options.finalizedOnly)
+      const run =
+        options.run ??
+        createGraphBackfillRun(
+          pool,
+          options.finalizedOnly,
+          options.replaceDerived ? storedTargetsOf(manifest.targets) : undefined
+        )
       throwIfAborted(options.signal)
       const pendingFile = out + '.manifest.json'
       const replayFile = out + '.replay.jsonl'
@@ -171,6 +199,7 @@ export async function runGraphBackfill(options: {
       const result = await finalizeBackfillTargets(pool, finalTargets, {
         dryRun: !write,
         finalizedOnly: options.finalizedOnly ?? false,
+        replaceDerived: options.replaceDerived ?? false,
         isPlausible: storedTargetGuard(pool),
         onBatchStart() {
           throwIfAborted(options.signal)

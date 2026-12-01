@@ -61,6 +61,12 @@ export interface FinalizationOptions {
   dryRun?: boolean
   /** Treat provisional rows as unresolved so a repair pass can finalize them. */
   finalizedOnly?: boolean
+  /**
+   * Re-price targets that already have a stored `derived` row: archive that row to
+   * `quarantined_token_prices` and replace it with the new resolution, in the same
+   * transaction. Rows from other sources are never removed or overwritten.
+   */
+  replaceDerived?: boolean
   batchSize?: number
   lockRetryLimit?: number
   lockTimeout?: string
@@ -179,14 +185,45 @@ async function insertResolvedTargets(client: BackfillClient, targets: Finalizati
   return inserted
 }
 
+const REPLACED_DERIVED_REASON = 'replaced-derived-reprice'
+
+/** Archive and remove the stored `derived` rows of targets that are about to be re-priced. */
+async function archiveDerivedRows(client: BackfillClient, targets: FinalizationTarget[]): Promise<void> {
+  for (const part of chunk(targets, EXACT_READ_CHUNK_SIZE)) {
+    const requested = sql.join(
+      part.map(
+        (target) =>
+          sql`(${target.chain}::varchar, ${target.tokenLowercase}::varchar, ${unixToIsoTimestamp(target.eodTimestamp)}::timestamptz)`
+      ),
+      sql`, `
+    )
+    await executeSql(
+      client,
+      sql`WITH requested(chain, token, timestamp) AS (VALUES ${requested}),
+        removed AS (
+          DELETE FROM token_prices tp USING requested r
+          WHERE tp.chain = r.chain AND lower(tp.token) = r.token AND tp.timestamp = r.timestamp
+            AND tp.source = 'derived'
+          RETURNING tp.*
+        )
+        INSERT INTO quarantined_token_prices (original_row, reason)
+        SELECT to_jsonb(removed), ${REPLACED_DERIVED_REASON} FROM removed`
+    )
+  }
+}
+
 async function applyBatch(
   client: BackfillClient,
   batch: FinalizationTarget[],
   readChunkSize: number,
   write: boolean,
-  finalizedOnly: boolean
+  finalizedOnly: boolean,
+  replaceDerived = false
 ): Promise<FinalizationTargetResult[]> {
-  const priced = await readPricedKeys(client, batch, readChunkSize, { finalizedOnly })
+  // A re-price replaces stored rows on purpose, so existing coverage is not a skip.
+  const priced = replaceDerived
+    ? new Set<string>()
+    : await readPricedKeys(client, batch, readChunkSize, { finalizedOnly })
 
   const concurrent: FinalizationTarget[] = []
   const resolved: FinalizationTarget[] = []
@@ -210,6 +247,7 @@ async function applyBatch(
     ]
   }
 
+  if (replaceDerived) await archiveDerivedRows(client, resolved)
   const insertedKeys = await insertResolvedTargets(client, resolved)
   const contested = resolved.filter(
     (target) => !insertedKeys.has(priceKey(target.chain, target.token, target.eodTimestamp))
@@ -269,7 +307,14 @@ async function finalizeBatch(
       const lockRequestedAt = Date.now()
       await executeSql(client, sql`LOCK TABLE token_prices IN SHARE ROW EXCLUSIVE MODE`)
       const lockAcquiredAt = Date.now()
-      const results = await applyBatch(client, batch, options.readChunkSize, true, options.finalizedOnly)
+      const results = await applyBatch(
+        client,
+        batch,
+        options.readChunkSize,
+        true,
+        options.finalizedOnly,
+        options.replaceDerived
+      )
       await executeSql(client, sql`COMMIT`)
       committed = true
       return {
@@ -303,11 +348,12 @@ async function finalizeDryRun(
   pool: BackfillClientPool,
   batch: FinalizationTarget[],
   readChunkSize: number,
-  finalizedOnly: boolean
+  finalizedOnly: boolean,
+  replaceDerived: boolean
 ): Promise<FinalizationTargetResult[]> {
   const client = await pool.connect()
   try {
-    return await applyBatch(client, batch, readChunkSize, false, finalizedOnly)
+    return await applyBatch(client, batch, readChunkSize, false, finalizedOnly, replaceDerived)
   } finally {
     client.release()
   }
@@ -324,7 +370,8 @@ export async function finalizeBackfillTargets(
     lockTimeout: options.lockTimeout ?? DEFAULT_LOCK_TIMEOUT,
     statementTimeout: options.statementTimeout ?? DEFAULT_STATEMENT_TIMEOUT,
     readChunkSize: options.readChunkSize ?? EXACT_READ_CHUNK_SIZE,
-    finalizedOnly: options.finalizedOnly ?? false
+    finalizedOnly: options.finalizedOnly ?? false,
+    replaceDerived: options.replaceDerived ?? false
   }
 
   const results: FinalizationTargetResult[] = []
@@ -361,7 +408,13 @@ export async function finalizeBackfillTargets(
     options.onBatchStart?.(batch.length)
     if (options.dryRun) {
       const dryResults = remap(
-        await finalizeDryRun(pool, batch, transactionOptions.readChunkSize, transactionOptions.finalizedOnly)
+        await finalizeDryRun(
+          pool,
+          batch,
+          transactionOptions.readChunkSize,
+          transactionOptions.finalizedOnly,
+          transactionOptions.replaceDerived
+        )
       )
       results.push(...dryResults)
       await options.onBatchSettled?.({ batch, results: dryResults, lockRetries: 0, lockWaitMs: 0, lockHoldMs: 0 })
