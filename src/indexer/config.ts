@@ -77,32 +77,37 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
         id: 'uniswap-v2',
         kind: 'uniswap-v2',
         address: '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f',
-        fromBlock: 10_000_835
+        fromBlock: 10_000_835,
+        citation: 'https://developers.uniswap.org/llms.mdx/docs/protocols/v2/deployments'
       },
       {
         id: 'sushiswap',
         kind: 'uniswap-v2',
         address: '0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac',
-        fromBlock: 10_794_229
+        fromBlock: 10_794_229,
+        citation: 'Sourcify: SushiSwapFactory.sol:UniswapV2Factory'
       },
       {
         id: 'uniswap-v3',
         kind: 'uniswap-v3',
         address: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
-        fromBlock: 12_369_621
+        fromBlock: 12_369_621,
+        citation: 'https://developers.uniswap.org/llms.mdx/docs/protocols/v3/deployments'
       },
       {
         id: 'uniswap-v4',
         kind: 'uniswap-v4',
         address: '0x000000000004444c5dc75cB358380D2e3dE08A90',
         stateView: '0x7fFE42C4a5DEeA5b0feC41C94C136Cf115597227',
-        fromBlock: 21_688_329
+        fromBlock: 21_688_329,
+        citation: 'https://developers.uniswap.org/llms.mdx/docs/protocols/v4/deployments'
       },
       {
         id: 'curve-main-registry',
         kind: 'curve',
         address: '0x90E00ACe148ca3b23Ac1bC8C240C2a7Dd9c2d7f5',
         fromBlock: 12_195_750,
+        citation: 'Curve AddressProvider 0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98 get_id_info(0)',
         curveVariant: 'stable',
         curveRegistry: true
       },
@@ -111,6 +116,8 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
         kind: 'curve',
         address: '0x0959158b6040D32d04c301A72CBFD6b39E21c9AE',
         fromBlock: 11_942_404,
+        citation:
+          'Superseded Curve metapool factory: no longer listed by the AddressProviders; pool_list read on chain',
         curveVariant: 'stable'
       },
       {
@@ -118,6 +125,7 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
         kind: 'curve',
         address: '0xB9fC157394Af804a3578134A6585C0dc9cc990d4',
         fromBlock: 12_903_979,
+        citation: 'Curve AddressProvider 0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98 get_id_info(3)',
         curveVariant: 'stable'
       },
       {
@@ -125,13 +133,24 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
         kind: 'curve',
         address: '0xF18056Bbd320E96A48e3Fbf8bC061322531aac99',
         fromBlock: 14_005_321,
+        citation: 'Curve AddressProvider 0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98 get_id_info(6)',
         curveVariant: 'crypto'
+      },
+      {
+        id: 'curve-crypto-registry',
+        kind: 'curve',
+        address: '0x8F942C20D02bEfc377D41445793068908E2250D0',
+        fromBlock: 13_986_752,
+        curveVariant: 'crypto',
+        curveRegistry: true,
+        citation: 'Curve AddressProvider 0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98 get_id_info(5)'
       },
       {
         id: 'curve-stableswap-ng',
         kind: 'curve',
         address: '0x6A8cbed756804B16E05E741eDaBd5cB544AE21bf',
         fromBlock: 18_427_841,
+        citation: 'Curve AddressProvider 0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98 get_id_info(12)',
         curveVariant: 'stable'
       },
       {
@@ -139,6 +158,7 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
         kind: 'curve',
         address: '0x0c0e5f2fF0ff18a3be9b835635039256dC4B4963',
         fromBlock: 17_371_439,
+        citation: 'Curve AddressProvider 0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98 get_id_info(11)',
         curveVariant: 'crypto'
       },
       {
@@ -146,13 +166,15 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
         kind: 'curve',
         address: '0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F',
         fromBlock: 18_867_338,
+        citation: 'Curve AddressProvider 0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98 get_id_info(13)',
         curveVariant: 'crypto'
       },
       {
         id: 'balancer-v2',
         kind: 'balancer-v2',
         address: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
-        fromBlock: 12_272_146
+        fromBlock: 12_272_146,
+        citation: 'https://github.com/balancer/balancer-deployments (addresses/mainnet.json)'
       }
     ],
     usdFeeds: CHAINLINK_FEEDS[1] ?? {},

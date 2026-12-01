@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import { readFileSync } from 'node:fs'
 import { createPool } from '../db'
-import { indexerChain } from './config'
+import { INDEXER_CHAINS, indexerChain } from './config'
 import { IndexerStore } from './db/store'
 import type { PoolRecord, TokenInfo } from './dex/types'
 import { type DayStats, dayStartOf, dayString, processDay } from './ingest/day'
@@ -18,6 +18,7 @@ Commands:
   run --from D --to D      Process UTC days D..D (inclusive, YYYY-MM-DD) in order; skips completed days
   validate ...             Build the validation report (see src/indexer/validate/report.ts)
   status                   Pool counts, processed days and table sizes
+  chains                   Print every configured chain and source (address, first block, citation) as markdown
 
 Options:
   --chain <id>             Chain id (default 1)
@@ -66,6 +67,21 @@ export function loadWatchlist(path: string | undefined): string[] {
   return [...new Set([...(parsed.assets ?? []), ...(parsed.targets ?? [])].map((item) => item.token.toLowerCase()))]
 }
 
+/** Markdown table of every configured source, generated from the config so docs cannot drift. */
+export function chainsMarkdown(): string {
+  const lines = ['| Chain | Source | Family | Address | First block | Citation |', '|---:|---|---|---|---:|---|']
+  for (const chain of Object.values(INDEXER_CHAINS)) {
+    for (const source of chain.sources) {
+      const family =
+        source.kind === 'uniswap-v3' && source.v3State === 'globalState' ? 'uniswap-v3 (Algebra)' : source.kind
+      lines.push(
+        `| ${chain.chainId} | ${source.id} | ${family} | \`${source.address}\` | ${source.fromBlock} | ${source.citation ?? 'see docs/indexer/README.md'} |`
+      )
+    }
+  }
+  return lines.join('\n')
+}
+
 function daysBetween(from: string, to: string): string[] {
   const days: string[] = []
   for (let start = dayStartOf(from); start <= dayStartOf(to); start += 86_400) days.push(dayString(start))
@@ -76,6 +92,10 @@ async function main(): Promise<void> {
   const { command, flags } = parseArgs(process.argv.slice(2))
   if (command === 'help' || flags.has('help')) {
     console.log(USAGE)
+    return
+  }
+  if (command === 'chains') {
+    console.log(chainsMarkdown())
     return
   }
   const chainId = Number(flags.get('chain') ?? 1)

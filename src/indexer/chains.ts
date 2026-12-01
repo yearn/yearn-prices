@@ -228,7 +228,7 @@ export const OTHER_CHAINS: Record<number, IndexerChainConfig> = {
         'sushiswap-v2',
         '0xc35DADB65012eC5796536bD9864eD8773aBc74C4',
         22_207_817,
-        'https://docs.sushi.com/contracts/cpamm'
+        'Sourcify: UniswapV2Factory (SushiSwap)'
       ),
       v3('sushiswap-v3', '0x1af415a1EBA07a4986a52B6f2e7dE7003D82231e', 75_998_697, SUSHI_V3),
       v3('slipstream-cl', '0x88a60eE77392577C355c0AcB2A8D476D5A4Ec03A', 516_796_567, 'Sourcify: CLFactory'),
@@ -278,7 +278,7 @@ export const OTHER_CHAINS: Record<number, IndexerChainConfig> = {
         'sushiswap-v2',
         '0xc35DADB65012eC5796536bD9864eD8773aBc74C4',
         11_333_218,
-        'https://docs.sushi.com/contracts/cpamm'
+        'Sourcify: SushiSwapFactory.sol:UniswapV2Factory'
       ),
       v3('sushiswap-v3', '0x917933899c6a5F8E37F31E19f92CdBFF7e8FF0e2', 41_024_971, SUSHI_V3),
       balancerV2('balancer-v2', BALANCER_V2_VAULT, 15_832_990),
@@ -320,7 +320,7 @@ export const OTHER_CHAINS: Record<number, IndexerChainConfig> = {
         'sushiswap-v2',
         '0xc35DADB65012eC5796536bD9864eD8773aBc74C4',
         2_457_879,
-        'https://docs.sushi.com/contracts/cpamm'
+        'Same address as the Sourcify-verified SushiSwap V2 factory on Polygon/Gnosis/Arbitrum; unverified on Fantom'
       ),
       v2('wigoswap', '0xC831A5cBfb4aC2Da5ed5B194385DFD9bF5bFcBa7', 28_898_932, 'Sourcify: WigoswapFactory'),
       balancerV2(
@@ -392,7 +392,7 @@ export const OTHER_CHAINS: Record<number, IndexerChainConfig> = {
         'sushiswap-v2',
         '0xc35DADB65012eC5796536bD9864eD8773aBc74C4',
         14_735_904,
-        'https://docs.sushi.com/contracts/cpamm'
+        'Sourcify: SushiSwapFactory.sol:UniswapV2Factory'
       ),
       v3('sushiswap-v3', '0xf78031CBCA409F2FB6876BDFDBc1b2df24cF9bEf', 27_232_871, SUSHI_V3),
       balancerV2('balancer-v2', BALANCER_V2_VAULT, 24_821_598),
