@@ -52,7 +52,8 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
     wrappedNative: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2',
     multicall: [
       { version: 3, address: '0xcA11bde05977b3631167028862bE2a173976CA11', block: 14_353_601 },
-      { version: 2, address: '0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696', block: 12_336_033 }
+      { version: 2, address: '0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696', block: 12_336_033 },
+      { version: 1, address: '0xeefBa1e63905eF1D7ACbA5a8513c70307C1cE441', block: 7_929_876 }
     ],
     sources: [
       {

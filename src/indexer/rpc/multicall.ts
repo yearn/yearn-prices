@@ -13,6 +13,11 @@ const MULTICALL3_ABI = parseAbi([
   'function aggregate3(Call3[] calls) payable returns (Result[] returnData)'
 ])
 
+const MULTICALL1_ABI = parseAbi([
+  'struct Call { address target; bytes callData; }',
+  'function aggregate(Call[] calls) returns (uint256 blockNumber, bytes[] returnData)'
+])
+
 const MULTICALL2_ABI = parseAbi([
   'struct Call { address target; bytes callData; }',
   'struct Result { bool success; bytes returnData; }',
@@ -55,9 +60,10 @@ export async function mapLimit<T, R>(
 /**
  * Executes read calls at `block` and returns raw return data per call, or null
  * for a reverted/empty call. Uses Multicall3 `aggregate3` when deployed at
- * that block, Multicall2 `tryAggregate(false, …)` before it, and plain
- * `eth_call` before both. An aggregate that fails as a whole (gas, payload
- * size) is split in halves until the failing calls are isolated.
+ * that block, Multicall2 `tryAggregate(false, …)` before it, Multicall1
+ * `aggregate` (all-or-nothing) before that, and plain `eth_call` when none is
+ * configured. An aggregate that fails as a whole (a Multicall1 revert, gas,
+ * payload size) is split in halves until the failing calls are isolated.
  */
 export async function multicall(
   rpc: IndexerRpc,
@@ -98,11 +104,17 @@ async function aggregate(
           functionName: 'aggregate3',
           args: [calls.map((call) => ({ target: call.target, allowFailure: true, callData: call.data }))]
         })
-      : encodeFunctionData({
-          abi: MULTICALL2_ABI,
-          functionName: 'tryAggregate',
-          args: [false, calls.map((call) => ({ target: call.target, callData: call.data }))]
-        })
+      : deployment.version === 2
+        ? encodeFunctionData({
+            abi: MULTICALL2_ABI,
+            functionName: 'tryAggregate',
+            args: [false, calls.map((call) => ({ target: call.target, callData: call.data }))]
+          })
+        : encodeFunctionData({
+            abi: MULTICALL1_ABI,
+            functionName: 'aggregate',
+            args: [calls.map((call) => ({ target: call.target, callData: call.data }))]
+          })
 
   let raw: Hex | null
   try {
@@ -113,6 +125,15 @@ async function aggregate(
   }
   if (raw) {
     rpc.metrics.batchedCalls += calls.length
+    if (deployment.version === 1) {
+      // Multicall1 reverts as a whole when any call reverts, so a success means every call succeeded.
+      const [, returnData] = decodeFunctionResult({
+        abi: MULTICALL1_ABI,
+        functionName: 'aggregate',
+        data: raw
+      }) as readonly [bigint, readonly Hex[]]
+      return returnData.map((value) => (value !== '0x' ? value : null))
+    }
     const decoded = decodeFunctionResult({
       abi: deployment.version === 3 ? MULTICALL3_ABI : MULTICALL2_ABI,
       functionName: deployment.version === 3 ? 'aggregate3' : 'tryAggregate',

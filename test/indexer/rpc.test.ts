@@ -9,10 +9,16 @@ import { fakeRpc } from './fake-rpc'
 
 const MC3 = '0xcA11bde05977b3631167028862bE2a173976CA11'
 const MC2 = '0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696'
+const MC1 = '0xeefBa1e63905eF1D7ACbA5a8513c70307C1cE441'
 const DEPLOYMENTS: MulticallDeployment[] = [
   { version: 3, address: MC3, block: 14_353_601 },
   { version: 2, address: MC2, block: 12_336_033 }
 ]
+const WITH_MC1: MulticallDeployment[] = [...DEPLOYMENTS, { version: 1, address: MC1, block: 7_929_876 }]
+const AGG1 = parseAbi([
+  'struct Call { address target; bytes callData; }',
+  'function aggregate(Call[] calls) returns (uint256 blockNumber, bytes[] returnData)'
+])
 const AGG3 = parseAbi([
   'struct Call3 { address target; bool allowFailure; bytes callData; }',
   'function aggregate3(Call3[] calls) payable returns ((bool success, bytes returnData)[])'
@@ -72,6 +78,20 @@ describe('multicall', () => {
       }
     })
     expect(await multicall(rpc, DEPLOYMENTS, calls, 13_000_000)).toEqual([word(1), word(2), word(3)])
+  })
+
+  it('uses all-or-nothing Multicall1 before Multicall2 and bisects around a reverting call', async () => {
+    const rpc = fakeRpc({
+      call: (to, data) => {
+        if (to !== MC1) return data === word(2) ? null : data
+        const inner = decodeFunctionData({ abi: AGG1, data }).args[0] as ReadonlyArray<{ callData: Hex }>
+        if (inner.some((call) => call.callData === word(2))) return null
+        return encodeAbiParameters([{ type: 'uint256' }, { type: 'bytes[]' }], [1n, inner.map((call) => call.callData)])
+      }
+    })
+    expect(multicallForBlock(WITH_MC1, 11_000_000)?.version).toBe(1)
+    expect(await multicall(rpc, WITH_MC1, calls, 11_000_000)).toEqual([word(1), null, word(3)])
+    expect(rpc.metrics.calls.eth_call).toBeLessThan(6)
   })
 
   it('falls back to one eth_call per call before any Multicall', async () => {

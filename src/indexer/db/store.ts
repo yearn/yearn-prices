@@ -204,17 +204,31 @@ export class IndexerStore {
       .where(and(...conditions))
   }
 
-  /** Daily VWAP per pool pair over [fromIso, toIso), the reference for the 7-day median filter. */
-  async dailyPairVwaps(chainId: number, fromIso: string, toIso: string) {
-    const result = await executeSql<{ pool_id: string; token: string; quote: string; day: string; vwap: number }>(
-      this.connection,
-      sql`SELECT pool_id, token, quote, date_trunc('day', hour)::date::text AS day,
-                 sum(volume_quote) / NULLIF(sum(volume_token), 0) AS vwap
-          FROM dex.hourly_bars
-          WHERE chain_id = ${chainId} AND hour >= ${fromIso}::timestamptz AND hour < ${toIso}::timestamptz
-          GROUP BY 1, 2, 3, 4`
-    )
-    return result.rows
+  /**
+   * Median of the daily VWAPs per pool pair over [fromIso, toIso), the
+   * reference for the 7-day median filter. Restricted to `poolIds` and
+   * computed in SQL so the result stays one row per pair.
+   */
+  async pairMedianVwaps(chainId: number, fromIso: string, toIso: string, poolIds: string[]) {
+    const rows: Array<{ pool_id: string; token: string; quote: string; median: number }> = []
+    for (const ids of chunk([...new Set(poolIds)], 5_000)) {
+      const result = await executeSql<{ pool_id: string; token: string; quote: string; median: number }>(
+        this.connection,
+        sql`SELECT pool_id, token, quote, percentile_cont(0.5) WITHIN GROUP (ORDER BY vwap) AS median
+            FROM (
+              SELECT pool_id, token, quote, date_trunc('day', hour) AS day,
+                     sum(volume_quote) / NULLIF(sum(volume_token), 0) AS vwap
+              FROM dex.hourly_bars
+              WHERE chain_id = ${chainId} AND hour >= ${fromIso}::timestamptz AND hour < ${toIso}::timestamptz
+                AND pool_id = ANY(${sql.param(ids)}::text[]) AND volume_token > 0
+              GROUP BY 1, 2, 3, 4
+            ) AS daily
+            WHERE vwap > 0
+            GROUP BY 1, 2, 3`
+      )
+      rows.push(...result.rows)
+    }
+    return rows
   }
 
   async activePoolIds(chainId: number, fromIso: string, toIso: string): Promise<string[]> {
@@ -224,6 +238,18 @@ export class IndexerStore {
           WHERE chain_id = ${chainId} AND hour >= ${fromIso}::timestamptz AND hour < ${toIso}::timestamptz`
     )
     return result.rows.map((row) => row.pool_id)
+  }
+
+  /** Only what the next day needs: TVL and state hash (large JSON columns stay in the database). */
+  async poolStateSummaries(chainId: number, day: string) {
+    return this.db
+      .select({
+        poolId: dexPoolStates.poolId,
+        liquidityUsd: dexPoolStates.liquidityUsd,
+        stateHash: dexPoolStates.stateHash
+      })
+      .from(dexPoolStates)
+      .where(and(eq(dexPoolStates.chainId, chainId), eq(dexPoolStates.day, day)))
   }
 
   async poolStates(chainId: number, day: string, poolIds?: string[]) {

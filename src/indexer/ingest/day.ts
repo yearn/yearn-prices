@@ -15,7 +15,7 @@ import { decodersForChain } from '../dex/index'
 import { type DexDecoder, type PoolRecord, type PoolState, type TokenInfo, type Trade, toUnits } from '../dex/types'
 import { readAnchors } from '../pricing/anchors'
 import { type PairEdge, priceGraph } from '../pricing/graph'
-import { filterTrades, median, type PairTrade } from '../pricing/quality'
+import { filterTrades, type PairTrade } from '../pricing/quality'
 import { findBlockAtOrBefore } from '../rpc/blocks'
 import type { IndexerRpc } from '../rpc/client'
 import { fetchLogsAdaptive } from '../rpc/logs'
@@ -178,15 +178,16 @@ async function ingestTrades(
   }
 
   // 7-day median reference per pair from stored daily VWAPs.
-  const history = await store.dailyPairVwaps(chain.chainId, iso(dayStart - 7 * DAY), iso(dayStart))
-  const historyByPair = new Map<string, number[]>()
+  const history = await store.pairMedianVwaps(
+    chain.chainId,
+    iso(dayStart - 7 * DAY),
+    iso(dayStart),
+    [...groups.values()].map((group) => group.poolId)
+  )
+  const historyByPair = new Map<string, number>()
   for (const row of history) {
-    const vwap = Number(row.vwap)
-    if (!(vwap > 0)) continue
-    const key = `${row.pool_id}|${row.token}|${row.quote}`
-    const list = historyByPair.get(key)
-    if (list) list.push(vwap)
-    else historyByPair.set(key, [vwap])
+    const value = Number(row.median)
+    if (value > 0) historyByPair.set(`${row.pool_id}|${row.token}|${row.quote}`, value)
   }
 
   const filters = context.filters ?? DEFAULT_TRADE_FILTERS
@@ -196,7 +197,7 @@ async function ingestTrades(
   for (const [key, group] of groups) {
     const result = filterTrades(
       group.trades,
-      { referenceMedian: median(historyByPair.get(key) ?? []), poolTvlUsd: prevTvl.get(group.poolId) ?? null },
+      { referenceMedian: historyByPair.get(key) ?? null, poolTvlUsd: prevTvl.get(group.poolId) ?? null },
       filters
     )
     for (const [reason, n] of Object.entries(result.dropped)) dropped[reason] += n
@@ -386,6 +387,30 @@ export function drainedCoins(pool: PoolRecord, state: PoolState | undefined, tok
   return drained
 }
 
+/**
+ * Pool TVL estimate used for the outsized-trade filter and to keep a pool in
+ * the next day's read set: n x the smallest leg valued at a confident price.
+ * Valuing by the smallest leg keeps a pool of dust WETH and a mispriced token
+ * from looking deep. Null when no leg has a confident price.
+ */
+export function poolDepthUsd(
+  pool: PoolRecord,
+  state: PoolState,
+  tokens: Map<string, TokenInfo>,
+  priced: Map<string, { price: number; confidence: number }>,
+  minConfidence: number
+): number | null {
+  let smallest: number | null = null
+  for (const token of pool.tokens) {
+    const price = priced.get(token)
+    const units = balanceUnits(pool, state, token, tokens)
+    if (!price || price.confidence < minConfidence || units === null) continue
+    const value = units * price.price
+    smallest = smallest === null ? value : Math.min(smallest, value)
+  }
+  return smallest === null ? null : smallest * pool.tokens.length
+}
+
 export function fingerprintHash(state: PoolState): string {
   return createHash('sha1').update(state.fingerprint).digest('hex').slice(0, 16)
 }
@@ -424,7 +449,7 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
 
   const prevPricesRows = await store.dailyPrices(chain.chainId, prevDay)
   const prevPrices = new Map(prevPricesRows.map((row) => [row.token, row.price]))
-  const prevStates = await store.poolStates(chain.chainId, prevDay)
+  const prevStates = await store.poolStateSummaries(chain.chainId, prevDay)
   const prevTvl = new Map(
     prevStates.filter((row) => row.liquidityUsd).map((row) => [row.poolId, row.liquidityUsd as number])
   )
@@ -460,20 +485,9 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
   const edges = buildEdges(pools, states, prevHashes, ingest.bars, tokens)
   const priced = priceGraph(anchors, edges, pricing)
 
-  // Pool TVL: priced balances, scaled up for unpriced legs (an equal-value approximation).
   const stateRows: PoolStateRow[] = []
   for (const [poolId, state] of states) {
     const pool = pools.get(poolId) as PoolRecord
-    let valued = 0
-    let pricedLegs = 0
-    pool.tokens.forEach((token) => {
-      const price = priced.get(token)?.price
-      const units = balanceUnits(pool, state, token, tokens)
-      if (price && units !== null) {
-        valued += units * price
-        pricedLegs += 1
-      }
-    })
     stateRows.push({
       chainId: chain.chainId,
       poolId,
@@ -481,7 +495,7 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
       block: closeBlock,
       balances: pool.tokens.map((token) => balanceUnits(pool, state, token, tokens) ?? 0),
       spot: state.spot,
-      liquidityUsd: pricedLegs ? (valued * pool.tokens.length) / pricedLegs : null,
+      liquidityUsd: poolDepthUsd(pool, state, tokens, priced, pricing.minPropagationConfidence),
       stateHash: fingerprintHash(state)
     })
   }
