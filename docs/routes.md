@@ -162,11 +162,11 @@ When no stored row exists, the route returns:
 
 ## `GET /api/prices/spot`
 
-Resolves the latest spot price for one or more tokens through [Enso](https://docs.enso.build/api-reference/tokens/token-price), batched DeFiLlama current prices, then recursive on-chain derivation, in that order. Underlying tokens use the same market sources. The request and response shapes mirror `batchHistorical`.
+Resolves the latest spot price for one or more tokens through [Enso](https://docs.enso.build/api-reference/tokens/token-price), batched DeFiLlama current prices, Chainlink feeds, [LiveCoinWatch](https://livecoinwatch.github.io/lcw-api-docs/) when `LIVECOINWATCH_API_KEY` is set, then recursive on-chain derivation, in that order. Underlying tokens use the same market sources. The request and response shapes mirror `batchHistorical`.
 
 The route validates, resolves prices, and returns. It does **not** write to `token_prices`. Spot is a latest-price use case served by the edge cache; persisting a mid-day spot price as that day's historical close would pollute the price history (see the [Cache-Control](#cache-control) section for the edge TTL).
 
-Each returned `timestamp` is the price's own time in Unix seconds — Enso reports a millisecond timestamp, which is converted to seconds (or the current time is used when Enso omits it). DeFiLlama observation timestamps are preserved; stale and future-skewed observations are rejected. Derived prices retain their dependency observation times. Unlike the historical routes, spot timestamps are not normalized to a UTC day-end.
+Each returned `timestamp` is the price's own time in Unix seconds — Enso reports a millisecond timestamp, which is converted to seconds (or the current time is used when Enso omits it). LiveCoinWatch reports no observation time, so its quotes carry the lookup time (cached for at most one minute). DeFiLlama observation timestamps are preserved; stale and future-skewed observations are rejected. Derived prices retain their dependency observation times. Unlike the historical routes, spot timestamps are not normalized to a UTC day-end.
 
 Requires the `ENSO_API_KEY` worker secret (`wrangler secret put ENSO_API_KEY`).
 

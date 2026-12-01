@@ -16,6 +16,7 @@ export const isDefiLlamaSource = (source: string) => source.startsWith('defillam
 export interface Env {
   DATABASE_URL: string
   ENSO_API_KEY?: string
+  LIVECOINWATCH_API_KEY?: string
   SENTRY_DSN?: string
   [key: string]: string | undefined
 }

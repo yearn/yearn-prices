@@ -138,6 +138,10 @@ export interface FetchJsonConfig {
   service: string
   rateLimiter: SlidingWindowRateLimiter
   headers?: Record<string, string>
+  // Defaults to GET. Providers with a POST-only JSON API (LiveCoinWatch) pass
+  // the method and a serialized body; every retry resends the same body.
+  method?: 'GET' | 'POST'
+  body?: string
   onRetry?: (attempt: number, delayMs: number, url: string, status: number) => void
   // Called for every 429 response, including a terminal response that will not be retried.
   onRateLimit?: (retryAfterMs: number | null, url: string, status: number) => void
@@ -151,6 +155,10 @@ export interface FetchJsonConfig {
   defaultCooldownMs?: number
   // When true, a 404 becomes a typed NOT_FOUND ApiError instead of a retryable/internal error.
   notFoundAsError?: boolean
+  // Called with a 4xx (other than 404 and 429) status and its parsed JSON body
+  // (null when unparseable). Returning true raises NOT_FOUND instead of a
+  // provider error. For providers that answer "unknown target" with a 400.
+  isNotFoundResponse?: (status: number, payload: unknown) => boolean
   // Opt-in hardening. Every field below is off by default so existing callers keep identical behavior.
   timeoutMs?: number
   honorRetryAfter?: boolean
@@ -204,6 +212,8 @@ function requestInit(config: FetchJsonConfig): RequestInit {
     // Workers rejects redirect: 'error'. A 3xx is surfaced as a failed
     // response below, so provider credentials never follow a Location.
     redirect: 'manual',
+    ...(config.method ? { method: config.method } : {}),
+    ...(config.body !== undefined ? { body: config.body } : {}),
     ...(config.headers ? { headers: config.headers } : {}),
     ...(signal ? { signal } : {})
   }
@@ -293,6 +303,21 @@ export async function fetchJsonWithRetry<T>(url: string, config: FetchJsonConfig
 
         await scheduleRetry(RETRY_DELAYS[attempt], response.status)
         continue
+      }
+    }
+
+    // A provider that reports a missing target as a client error is told
+    // apart by its own payload. Only these statuses have their body read.
+    if (
+      config.isNotFoundResponse &&
+      response.status >= 400 &&
+      response.status < 500 &&
+      response.status !== 404 &&
+      response.status !== 429
+    ) {
+      const payload: unknown = await response.json().catch(() => null)
+      if (config.isNotFoundResponse(response.status, payload)) {
+        throw new ApiError('NOT_FOUND', `${config.service} has no price for the requested target`)
       }
     }
 

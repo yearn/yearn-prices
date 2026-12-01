@@ -5,7 +5,8 @@ import {
   createChainlinkHistoricalSource,
   createDefiLlamaAliasHistoricalSource,
   createDefiLlamaHistoricalSource,
-  createOptionalBobsHistoricalSource
+  createOptionalBobsHistoricalSource,
+  createOptionalLiveCoinWatchHistoricalSource
 } from '../sources'
 import { createOnchainHistoricalSource } from '../sources/onchain'
 import type {
@@ -40,10 +41,12 @@ export function createHistoricalSources(env?: Env): HistoricalPriceSource[] {
   // the budgets bound any future request-path caller.
   const client = new DefiLlamaClient(undefined, undefined, { timeoutMs: 2_500, retryRateLimits: false })
   const bobs = createOptionalBobsHistoricalSource(env)
+  const livecoinwatch = createOptionalLiveCoinWatchHistoricalSource(env)
   const marketSources = [
     createDefiLlamaHistoricalSource(client),
     createChainlinkHistoricalSource({ env }),
     ...(bobs ? [bobs] : []),
+    ...(livecoinwatch ? [livecoinwatch] : []),
     createDefiLlamaAliasHistoricalSource(client)
   ]
 

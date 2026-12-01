@@ -28,6 +28,13 @@ describe('source wiring', () => {
     expect(spy.mock.calls[0][0].map((source) => source.name)).toEqual(['defillama', 'chainlink'])
   })
 
+  it('adds LiveCoinWatch after the free market sources only when its key is set', () => {
+    const sources = createSpotSources({ ...env, LIVECOINWATCH_API_KEY: 'lcw-key' })
+
+    expect(sources.map((source) => source.name)).toEqual(['enso', 'defillama', 'chainlink', 'livecoinwatch', 'derived'])
+    expect(spy.mock.calls[0][0].map((source) => source.name)).toContain('livecoinwatch')
+  })
+
   it('calls spot providers directly', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
@@ -77,6 +84,24 @@ describe('source wiring', () => {
       'defillama-alias'
     ])
     expect(spy.mock.calls[0][0].map((source) => source.name)).toContain('bobs-api')
+  })
+
+  it('adds LiveCoinWatch to historical market sources after ypriceAPI', () => {
+    const sources = createHistoricalSources({
+      ...env,
+      YPRICEAPI_SIGNER: 'signer',
+      YPRICEAPI_SIGNATURE: 'signature',
+      LIVECOINWATCH_API_KEY: 'lcw-key'
+    })
+    expect(new HistoricalSourceRegistry(sources).all().map((source) => source.name)).toEqual([
+      'defillama',
+      'chainlink',
+      'bobs-api',
+      'livecoinwatch',
+      'derived',
+      'defillama-alias'
+    ])
+    expect(spy.mock.calls[0][0].map((source) => source.name)).toContain('livecoinwatch')
   })
 
   it('never lets the historical child resolver see the on-chain source', () => {
