@@ -498,17 +498,28 @@ export function curveAdapter(options: OnchainAdapterOptions): PlannedPriceAdapte
         args: [BigInt(index)],
         blockNumber: state.blockNumber
       })
-      const backingRaw = await maybe(() =>
-        isNative
-          ? state.client.getBalance({ address: poolAddress as Address, blockNumber: state.blockNumber })
-          : state.client.readContract({
+      const nativeBalance = () =>
+        maybe(() => state.client.getBalance({ address: poolAddress as Address, blockNumber: state.blockNumber }))
+      const heldRaw = isNative
+        ? await nativeBalance()
+        : await maybe(() =>
+            state.client.readContract({
               address: coin.address as Address,
               abi: erc20Abi,
               functionName: 'balanceOf',
               args: [poolAddress as Address],
               blockNumber: state.blockNumber
             })
-      )
+          )
+      // ETH crypto pools (for example CurveCryptoSwap2ETH) list WETH as the coin
+      // but unwrap deposits and hold native ETH, so WETH.balanceOf(pool) is zero.
+      // Count the native balance as backing for the wrapped native coin.
+      const holdsNative =
+        !isNative &&
+        heldRaw != null &&
+        heldRaw < recordedRaw &&
+        coin.address.toLowerCase() === WRAPPED_NATIVE[state.chainId]?.toLowerCase()
+      const backingRaw = holdsNative && heldRaw != null ? heldRaw + ((await nativeBalance()) ?? 0n) : heldRaw
       const unbacked = backingRaw != null && backingRaw < recordedRaw
       coins.push({
         address: pricingAddress,
