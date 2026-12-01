@@ -5,6 +5,7 @@ import { CURVE_SWAP_TOPICS, curve, linkMetapools } from '../../src/indexer/dex/c
 import type { PoolRecord, TokenInfo } from '../../src/indexer/dex/types'
 import { uniswapV2 } from '../../src/indexer/dex/uniswap-v2'
 import { priceFromSqrtX96, uniswapV3 } from '../../src/indexer/dex/uniswap-v3'
+import { bandAmounts, hookFlags, uniswapV4Decoder } from '../../src/indexer/dex/uniswap-v4'
 import { orientTrade } from '../../src/indexer/ingest/day'
 import type { RawLog } from '../../src/indexer/rpc/client'
 
@@ -206,5 +207,63 @@ describe('drainedCoins', () => {
     }
     expect(drainedCoins(stable, state, withSusd)).toEqual([DAI, USDC])
     expect(drainedCoins({ ...stable, meta: { variant: 'crypto' } }, state, withSusd)).toEqual([])
+  })
+})
+
+describe('uniswap v4', () => {
+  const MANAGER = '0x000000000004444c5dc75cb358380d2e3de08a90'
+  const decoder = uniswapV4Decoder({ address: MANAGER, stateView: '0x7ffe42c4a5deea5b0fec41c94c136cf115597227' }, WETH)
+  const abi = parseAbi([
+    'event Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)'
+  ])
+  const id = `0x${'ab'.repeat(32)}` as Hex
+  const v4pool = (customCurve = false) =>
+    pool({
+      kind: 'uniswap-v4',
+      poolId: id,
+      address: id,
+      tokens: [USDC, WETH],
+      meta: { customCurve, hooks: ADDR, native: [1] }
+    })
+  const swapLog = (amount0: bigint, amount1: bigint) =>
+    rawLog(
+      encodeEventTopics({ abi, eventName: 'Swap', args: { id, sender: ADDR } }) as Hex[],
+      encodeAbiParameters(
+        [
+          { type: 'int128' },
+          { type: 'int128' },
+          { type: 'uint160' },
+          { type: 'uint128' },
+          { type: 'int24' },
+          { type: 'uint24' }
+        ],
+        [amount0, amount1, 1n, 1n, 0, 500]
+      ),
+      MANAGER
+    )
+
+  it('reads hook permission bits from the hook address', () => {
+    expect(hookFlags('0x0000000000000000000000000000000000000000').customCurve).toBe(false)
+    expect(hookFlags('0x00000000000000000000000000000000000000c0').customCurve).toBe(false) // before/after swap only
+    expect(hookFlags('0x0000000000000000000000000000000000000088').customCurve).toBe(true) // beforeSwapReturnDelta
+  })
+
+  it('treats a negative swapper delta as the token paid in', () => {
+    expect(decoder.poolIdOf(swapLog(-5n, 7n))).toBe(id)
+    expect(decoder.decodeSwap(swapLog(-3_000_000_000n, 10n ** 18n), v4pool())).toMatchObject({
+      tokenIn: USDC,
+      tokenOut: WETH,
+      amountIn: 3_000_000_000n,
+      amountOut: 10n ** 18n
+    })
+    expect(decoder.decodeSwap(swapLog(-3_000_000_000n, 10n ** 18n), v4pool(true))).toBeNull()
+  })
+
+  it('reports active-liquidity depth within the band', () => {
+    // sqrtP = 1 (raw), L = 1e6: each side holds L * (1 - 1/sqrt(1.1)).
+    const [a0, a1] = bandAmounts(2n ** 96n, 1_000_000n)
+    expect(Number(a0)).toBeCloseTo(1e6 * (1 - 1 / Math.sqrt(1.1)), -1)
+    expect(a0).toBe(a1)
+    expect(bandAmounts(0n, 1n)).toEqual([0n, 0n])
   })
 })

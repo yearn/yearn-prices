@@ -132,3 +132,21 @@ export function confidenceScore(inputs: ConfidenceInputs): { confidence: number;
   const confidence = clamp01(liquidity * hops * agreement * freshness * consistency * parent)
   return { confidence: Math.round(confidence * 1e4) / 1e4, factors }
 }
+
+/** Fixed order of confidence factors as stored in daily_prices.factors (NaN when a factor does not apply). */
+export const CONFIDENCE_FACTORS = [
+  'liquidity',
+  'hops',
+  'agreement',
+  'freshness',
+  'consistency',
+  'parent',
+  'feed',
+  'dexAgreement',
+  'oracleOnly',
+  'bridge'
+] as const
+
+export function factorsArray(factors: Record<string, number>): number[] {
+  return CONFIDENCE_FACTORS.map((name) => factors[name] ?? Number.NaN)
+}

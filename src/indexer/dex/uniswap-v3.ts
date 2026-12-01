@@ -9,7 +9,13 @@ const EVENTS = parseAbi([
 ])
 const POOL_ABI = parseAbi([
   'function slot0() view returns (uint160 sqrtPriceX96, int24 tick, uint16 observationIndex, uint16 observationCardinality, uint16 observationCardinalityNext, uint8 feeProtocol, bool unlocked)',
+  'function globalState() view returns (uint160 price, int24 tick)',
   'function liquidity() view returns (uint128)'
+])
+/** Slipstream (Velodrome/Aerodrome CL) and Algebra creation events; Uniswap's is in EVENTS. */
+const OTHER_CREATIONS = parseAbi([
+  'event PoolCreated(address indexed token0, address indexed token1, int24 indexed tickSpacing, address pool)',
+  'event Pool(address indexed token0, address indexed token1, address pool)'
 ])
 export const ERC20_ABI = parseAbi([
   'function balanceOf(address) view returns (uint256)',
@@ -19,6 +25,19 @@ export const ERC20_ABI = parseAbi([
 export const ERC20_BYTES32_ABI = parseAbi(['function symbol() view returns (bytes32)'])
 
 const POOL_CREATED = encodeEventTopics({ abi: EVENTS, eventName: 'PoolCreated' })[0] as Hex
+const SLIPSTREAM_POOL_CREATED = encodeEventTopics({ abi: [OTHER_CREATIONS[0]] })[0] as Hex
+const ALGEBRA_POOL = encodeEventTopics({ abi: [OTHER_CREATIONS[1]] })[0] as Hex
+
+function word(data: Hex, index: number): bigint {
+  const start = 2 + index * 64
+  return BigInt(`0x${data.slice(start, start + 64)}`)
+}
+
+/** A data word as an integer, or null when the payload is too short. */
+function firstWord(data: Hex | null, index: number): bigint | null {
+  if (!data || data.length < 2 + 64 * (index + 1)) return null
+  return word(data, index)
+}
 export const UNISWAP_V3_SWAP = encodeEventTopics({ abi: EVENTS, eventName: 'Swap' })[0] as Hex
 
 const Q96 = 2 ** 96
@@ -29,17 +48,31 @@ export function priceFromSqrtX96(sqrtPriceX96: bigint, decimals0: number, decima
   return ratio * ratio * 10 ** (decimals0 - decimals1)
 }
 
+export interface V3Meta {
+  /** Algebra pools expose `globalState()` instead of `slot0()`. */
+  algebra?: boolean
+  tickSpacing?: number
+}
+
+/**
+ * Concentrated-liquidity pools with the Uniswap v3 swap event: Uniswap v3 and
+ * forks (Sushi v3, Kodiak v3, Katana Swap, Solidly v3, Ramses-style CL),
+ * Slipstream (Velodrome/Aerodrome CL) and Algebra (QuickSwap v3, Camelot v3,
+ * Swapr v3). Creation events differ only in which fields are indexed, so token0
+ * and token1 come from topics and the pool from the last data word.
+ */
 export const uniswapV3: DexDecoder = {
   kind: 'uniswap-v3',
 
   discover(context) {
-    return discoverFromEvents(context, [POOL_CREATED], (log) => {
-      const args = eventArgs<{ token0: Hex; token1: Hex; fee: number; tickSpacing: number; pool: Hex }>(
-        EVENTS,
-        'PoolCreated',
-        log
-      )
-      const pool = args.pool.toLowerCase()
+    const algebra = context.source.v3State === 'globalState'
+    return discoverFromEvents(context, [POOL_CREATED, SLIPSTREAM_POOL_CREATED, ALGEBRA_POOL], (log) => {
+      if (log.topics.length < 3 || log.data.length < 66) return []
+      const token0 = `0x${log.topics[1].slice(26)}`.toLowerCase()
+      const token1 = `0x${log.topics[2].slice(26)}`.toLowerCase()
+      const pool = `0x${log.data.slice(-40)}`.toLowerCase()
+      const fee = log.topics[0] === POOL_CREATED && log.topics[3] ? Number(BigInt(log.topics[3])) : null
+      const meta: V3Meta = algebra ? { algebra: true } : {}
       return [
         {
           chainId: context.chain.chainId,
@@ -47,10 +80,10 @@ export const uniswapV3: DexDecoder = {
           address: pool,
           source: context.source.id,
           kind: 'uniswap-v3',
-          tokens: [args.token0.toLowerCase(), args.token1.toLowerCase()],
-          feePpm: Number(args.fee),
+          tokens: [token0, token1],
+          feePpm: fee !== null && fee < 1_000_000 ? fee : null,
           createdBlock: logBlock(log),
-          meta: { tickSpacing: Number(args.tickSpacing) }
+          meta: meta as Record<string, unknown>
         } satisfies PoolRecord
       ]
     })
@@ -84,7 +117,7 @@ export const uniswapV3: DexDecoder = {
   stateCalls(pool) {
     const address = pool.address as Hex
     return [
-      { target: address, data: encode(POOL_ABI, 'slot0') },
+      { target: address, data: encode(POOL_ABI, (pool.meta as V3Meta).algebra ? 'globalState' : 'slot0') },
       { target: address, data: encode(POOL_ABI, 'liquidity') },
       { target: pool.tokens[0] as Hex, data: encode(ERC20_ABI, 'balanceOf', [address]) },
       { target: pool.tokens[1] as Hex, data: encode(ERC20_ABI, 'balanceOf', [address]) }
@@ -92,9 +125,10 @@ export const uniswapV3: DexDecoder = {
   },
 
   decodeState(pool, results, tokens) {
-    const slot0 = decodeOrNull<readonly [bigint, number]>(POOL_ABI, 'slot0', results[0])
+    // sqrtPrice is the first word of slot0 (Uniswap: 7 fields, Slipstream: 6) and of Algebra's globalState.
+    const sqrtPrice = firstWord(results[0], 0)
     const liquidity = decodeOrNull<bigint>(POOL_ABI, 'liquidity', results[1])
-    if (!slot0 || liquidity === null) return null
+    if (sqrtPrice === null || liquidity === null) return null
     const balance0 = decodeOrNull<bigint>(ERC20_ABI, 'balanceOf', results[2])
     const balance1 = decodeOrNull<bigint>(ERC20_ABI, 'balanceOf', results[3])
     const [token0, token1] = pool.tokens
@@ -102,13 +136,13 @@ export const uniswapV3: DexDecoder = {
     const d1 = decimalsOf(tokens, token1)
     const spot = []
     // A pool with no in-range liquidity still reports a price, but nobody can trade at it.
-    if (d0 !== null && d1 !== null && slot0[0] > 0n && liquidity > 0n) {
-      spot.push({ token: token0, quote: token1, price: priceFromSqrtX96(slot0[0], d0, d1) })
+    if (d0 !== null && d1 !== null && sqrtPrice > 0n && liquidity > 0n) {
+      spot.push({ token: token0, quote: token1, price: priceFromSqrtX96(sqrtPrice, d0, d1) })
     }
     return {
       balances: [balance0, balance1],
       spot,
-      fingerprint: `${slot0[0]}:${liquidity}:${balance0}:${balance1}`
+      fingerprint: `${sqrtPrice}:${liquidity}:${balance0}:${balance1}`
     }
   }
 }

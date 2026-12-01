@@ -3,7 +3,7 @@ import { CHAINLINK_ETH_QUOTED_FEEDS, CHAINLINK_FEEDS, type EthQuotedFeed } from 
 import { MIN_QUOTE_LIQUIDITY_USD } from '../sources/onchain/adapters/curve-oracle'
 
 /** Decoder families. Adding a DEX that reuses an existing family is one `DexSource` entry. */
-export type DexKind = 'uniswap-v2' | 'uniswap-v3' | 'curve' | 'balancer-v2'
+export type DexKind = 'uniswap-v2' | 'uniswap-v3' | 'uniswap-v4' | 'curve' | 'balancer-v2'
 
 /**
  * Where pools come from. `kind` picks the decoder; the rest is data. A Curve
@@ -22,6 +22,12 @@ export interface DexSource {
   curveVariant?: 'stable' | 'crypto'
   /** Curve only: the source is a registry (has `get_lp_token`) rather than a factory. */
   curveRegistry?: boolean
+  /** Uniswap v4 only: the StateView lens used for slot0/liquidity reads. */
+  stateView?: Address
+  /** v3 family: Algebra pools expose `globalState()` instead of `slot0()`. */
+  v3State?: 'slot0' | 'globalState'
+  /** Where the address comes from: official docs/GitHub, or verified source (Sourcify) when no doc lists it. */
+  citation?: string
 }
 
 export interface MulticallDeployment {
@@ -73,6 +79,13 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
         kind: 'uniswap-v3',
         address: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
         fromBlock: 12_369_621
+      },
+      {
+        id: 'uniswap-v4',
+        kind: 'uniswap-v4',
+        address: '0x000000000004444c5dc75cB358380D2e3dE08A90',
+        stateView: '0x7fFE42C4a5DEeA5b0feC41C94C136Cf115597227',
+        fromBlock: 21_688_329
       },
       {
         id: 'curve-main-registry',

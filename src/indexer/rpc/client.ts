@@ -28,8 +28,11 @@ export interface IndexerRpc {
   blockNumber(): Promise<number>
   blockTimestamp(block: number): Promise<number>
   getLogs(filter: LogFilter, fromBlock: number, toBlock: number): Promise<RawLog[]>
-  /** Returns null when the call reverts or returns no data. Transport failures throw. */
-  call(to: Address, data: Hex, block: number): Promise<Hex | null>
+  /**
+   * Returns null when the call reverts or returns no data. Transport failures throw.
+   * A null `to` runs `data` as creation code (deployless calls).
+   */
+  call(to: Address | null, data: Hex, block: number): Promise<Hex | null>
 }
 
 const MAX_TRANSIENT_ATTEMPTS = 8
@@ -133,7 +136,7 @@ export function createIndexerRpc(chainId: number, client?: PublicClient | null):
       metrics.count('eth_call')
       return withTransientRetry(metrics, async () => {
         try {
-          const result = await viem.call({ to, data, blockNumber: BigInt(block) })
+          const result = await viem.call({ ...(to ? { to } : {}), data, blockNumber: BigInt(block) })
           return result.data && result.data !== '0x' ? result.data : null
         } catch (error) {
           if (!isTransientRpcError(error) && isRevert(error)) return null

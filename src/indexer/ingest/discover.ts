@@ -36,7 +36,7 @@ export async function discoverPools(
     }
     const started = Date.now()
     let pools = 0
-    await decoderFor(source).discover({
+    await decoderFor(source, chain).discover({
       rpc,
       chain,
       source,

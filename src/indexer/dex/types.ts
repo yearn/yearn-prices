@@ -4,6 +4,8 @@ import type { IndexerRpc, RawLog } from '../rpc/client'
 import type { Call } from '../rpc/multicall'
 
 export interface PoolRecord {
+  /** Database id, when loaded from the store. */
+  id?: number
   chainId: number
   /** Lowercase pool address, or the Balancer v2 pool id. */
   poolId: string
@@ -15,6 +17,8 @@ export interface PoolRecord {
   feePpm: number | null
   createdBlock: number | null
   meta: Record<string, unknown>
+  /** Epoch day the pool first held the liquidity floor (null: never, or not loaded). */
+  trackedFromDay?: number | null
 }
 
 export interface TokenInfo {
