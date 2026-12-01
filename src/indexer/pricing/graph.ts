@@ -24,6 +24,9 @@ export interface AnchorPrice {
   price: number
   confidence: number
   source: string
+  /** 'bridged': mainnet Chainlink price carried to a canonical bridged token. */
+  method?: 'chainlink' | 'bridged'
+  bridgeFactor?: number
 }
 
 export interface Candidate {
@@ -50,7 +53,7 @@ export interface TokenPrice {
   price: number
   confidence: number
   hops: number
-  method: 'chainlink' | 'dex-spot' | 'dex-vwap'
+  method: 'chainlink' | 'bridged' | 'dex-spot' | 'dex-vwap'
   /** Two-sided depth of the pools that produced the price: sum of 2 x the smaller side. */
   liquidityUsd: number
   sourcePools: string[]
@@ -186,7 +189,7 @@ export function priceGraph(
       price: anchor.price,
       confidence: anchor.confidence,
       hops: 0,
-      method: 'chainlink',
+      method: anchor.method ?? 'chainlink',
       liquidityUsd: 0,
       sourcePools: [anchor.source],
       candidates: 1,
@@ -228,10 +231,18 @@ export function priceGraph(
       entry.liquidityUsd = dex.liquidityUsd
       entry.sourcePools = [...entry.sourcePools, ...dex.sourcePools]
       entry.confidence = base * anchorAgreement(dex.price / anchor.price - 1)
-      entry.factors = { feed: base, dexAgreement: anchorAgreement(dex.price / anchor.price - 1) }
+      entry.factors = {
+        feed: base,
+        dexAgreement: anchorAgreement(dex.price / anchor.price - 1),
+        ...(anchor.bridgeFactor ? { bridge: anchor.bridgeFactor } : {})
+      }
     } else {
       entry.confidence = base * ORACLE_ONLY_FACTOR
-      entry.factors = { feed: base, oracleOnly: ORACLE_ONLY_FACTOR }
+      entry.factors = {
+        feed: base,
+        oracleOnly: ORACLE_ONLY_FACTOR,
+        ...(anchor.bridgeFactor ? { bridge: anchor.bridgeFactor } : {})
+      }
     }
   }
 

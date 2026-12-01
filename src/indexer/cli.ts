@@ -100,6 +100,8 @@ async function main(): Promise<void> {
       if (typeof from !== 'string' || typeof to !== 'string') throw new Error('run needs --from and --to (YYYY-MM-DD)')
       if (!flags.has('no-discover')) await discoverPools(rpc, store, chain, await rpc.blockNumber())
       const watchlist = loadWatchlist(flags.get('watchlist') as string | undefined)
+      // Bridged anchors on other chains read mainnet Chainlink at the same close.
+      const mainnet = chainId === 1 ? undefined : createIndexerRpc(1)
       const poolCache = new Map<string, PoolRecord | null>()
       const tokenCache = new Map<string, TokenInfo>()
       const totals: DayStats[] = []
@@ -109,7 +111,7 @@ async function main(): Promise<void> {
           console.log(`${day}: already complete, skipping`)
           continue
         }
-        totals.push(await processDay({ rpc, store, chain, watchlist, poolCache, tokenCache }, day))
+        totals.push(await processDay({ rpc, store, chain, watchlist, poolCache, tokenCache, mainnet }, day))
       }
       console.log(`processed ${totals.length} days`)
     } else {

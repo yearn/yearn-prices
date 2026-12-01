@@ -1,9 +1,10 @@
 import type { Address } from 'viem'
 import { CHAINLINK_ETH_QUOTED_FEEDS, CHAINLINK_FEEDS, type EthQuotedFeed } from '../sources/chainlink/feeds'
 import { MIN_QUOTE_LIQUIDITY_USD } from '../sources/onchain/adapters/curve-oracle'
+import { OTHER_CHAINS } from './chains'
 
 /** Decoder families. Adding a DEX that reuses an existing family is one `DexSource` entry. */
-export type DexKind = 'uniswap-v2' | 'uniswap-v3' | 'uniswap-v4' | 'curve' | 'balancer-v2'
+export type DexKind = 'uniswap-v2' | 'uniswap-v3' | 'uniswap-v4' | 'curve' | 'balancer-v2' | 'balancer-v3'
 
 /**
  * Where pools come from. `kind` picks the decoder; the rest is data. A Curve
@@ -31,7 +32,8 @@ export interface DexSource {
 }
 
 export interface MulticallDeployment {
-  version: 1 | 2 | 3
+  /** 0 = deployless Multicall3 (creation code run inside eth_call), usable at any block. */
+  version: 0 | 1 | 2 | 3
   address: Address
   /** First block with code at `address`. */
   block: number
@@ -46,6 +48,15 @@ export interface IndexerChainConfig {
   sources: DexSource[]
   /** USD anchors read at each close block: token -> Chainlink USD aggregator. */
   usdFeeds: Readonly<Record<string, Address>>
+  /**
+   * Canonical bridged tokens priced from the mainnet Chainlink feed of their
+   * mainnet counterpart when no native feed answers (lower confidence).
+   */
+  bridged?: Array<{ token: Address; mainnetToken: Address }>
+  /** Register v2/v3 pools from swap logs when the RPC lacks the factories' creation logs. */
+  lazyDiscovery?: boolean
+  /** First block the RPC serves state for (pre-Bedrock Optimism, pre-Nitro Arbitrum are not served). */
+  firstServedBlock?: number
   /** ETH-quoted Chainlink feeds (token -> aggregator, priced via the ETH anchor). */
   ethFeeds: Readonly<Record<string, EthQuotedFeed>>
 }
@@ -146,7 +157,8 @@ export const INDEXER_CHAINS: Readonly<Record<number, IndexerChainConfig>> = {
     ],
     usdFeeds: CHAINLINK_FEEDS[1] ?? {},
     ethFeeds: CHAINLINK_ETH_QUOTED_FEEDS[1] ?? {}
-  }
+  },
+  ...OTHER_CHAINS
 }
 
 export function indexerChain(chainId: number): IndexerChainConfig {
