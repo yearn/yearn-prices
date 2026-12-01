@@ -12,11 +12,17 @@ responses with queue bookkeeping. Successful read-through observations remain
 provisional and become eligible for daily reconciliation once their day closes.
 Source-filtered requests retain their stored-row-only behavior.
 
-Daily reconciliation discovers the last seven closed days of active Yearn
-vaults and underlyings, plus closed provisional rows and the gap inventory.
-It selects at most 10,000 unqueued candidates from each of those two database
-inventories per run. Queued and finalized targets are excluded before the limit,
-so old unresolved targets do not permanently hide later work. Reconciliation
+Daily reconciliation discovers the last seven closed days of every Kong Yearn
+vault and underlying, retired and hidden vaults included, because holders'
+portfolio charts still read their history. It also adds closed provisional rows,
+the gap inventory, and history holes: every unpriced closed day since the vault's
+Kong `inceptTime`, for both the vault token and its underlying. History holes
+include days before a token's first stored price and days no backfill manifest
+ever recorded in the inventory. Each of the three database sources contributes
+at most 10,000 unqueued candidates per run; history holes are taken newest
+first. Queued and finalized targets, and parked invalid targets that enqueue
+would not reopen, are excluded before the limit, so old unresolved targets do
+not permanently hide later work. Reconciliation
 preserves existing backoff and leases. Completed targets can reopen if their
 accepted finalized coverage is removed or quarantined.
 
@@ -66,11 +72,20 @@ bun run repair:historical --reconcile
 # Enqueue discovery results without running reconstruction
 bun run repair:historical --reconcile --write
 
-# Process bounded due work
-bun run repair:historical --write --limit 100 --budget-seconds 600
+# Process due work until the limit or the runtime budget is reached
+bun run repair:historical --write --limit 5000 --budget-seconds 1500 --lease-seconds 1800
+
+# Price an exact manifest read-only, then repair it
+bun run repair:historical --manifest targets.json --out dry-run-evidence
+bun run repair:historical --manifest targets.json --write --out repair-evidence
 ```
 
-Without `--write`, the worker reports queue depth without claiming targets.
+Without `--write`, the worker reports queue depth without claiming targets. With
+`--manifest` and without `--write`, it also prices the manifest through the
+repair graph without claiming, enqueueing or writing, and records the outcomes
+in `<out>/dry-run.jsonl`. The worker claims graph-sized batches
+(`--graph-batch-size`) repeatedly until `--limit` targets are claimed, the queue
+has no due work, or the runtime budget is reached.
 `--recent-days` controls recent Yearn discovery and the priority window (default seven closed UTC days). Due targets in that window are selected before older backlog; retry cooldowns and active leases still apply. `--recent-only` restricts claims to that window. The weekly audit instead uses an exact missing-target manifest, so unrelated recent inventory cannot consume its budget; remaining gaps still fail the audit. `--out <directory>` retains graph
 evidence at a selected path; otherwise evidence goes to a temporary directory.
 Structured summaries report discovery, claimed/completed/missing/unresolved/invalid/
@@ -82,7 +97,9 @@ Provider failures, missing outcome
 evidence and failures of queue bookkeeping remain operational errors. Graph
 cutoffs stay distinct from confirmed missing observations.
 
-The scheduled worker runs every 15 minutes. At 00:30 UTC, daily reconciliation
+The scheduled worker is configured every 15 minutes, but GitHub started it
+only about three times a day in October and November 2026, so each run works the
+queue for up to 25 minutes. At 00:30 UTC (in practice around 08:00), daily reconciliation
 runs first and a separate worker command drains due targets. Deployments do the
 same after migrations. Weekly audit reconciles and checks finalized coverage
 for the last seven closed days; it no longer automatically runs broad warmup.
