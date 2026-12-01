@@ -1,0 +1,183 @@
+# DEX price indexer (milestone 1)
+
+An offline Bun job that prices tokens from on-chain DEX activity: daily closes at
+23:59:59 UTC with a confidence score, liquidity and volume. It runs as a script,
+never inside the Worker, and reads chain data with plain JSON-RPC only:
+`eth_getLogs` for events and Multicall `eth_call` for state. No paid indexing
+service is involved.
+
+Milestone 1 covers Ethereum mainnet: Uniswap v2, SushiSwap, Uniswap v3, Curve
+(main registry, metapool factory, factory v2, crypto factory, stableswap-ng,
+tricrypto-ng, twocrypto-ng) and Balancer v2.
+
+The validation results are in [validation.md](validation.md).
+
+## Running it
+
+```bash
+bun run db:up                       # local Postgres + Neon proxy, applies migrations (dex schema included)
+doppler run -p yearn-price -c prd -- bun run indexer discover
+doppler run -p yearn-price -c prd -- bun run indexer run --from 2026-11-01 --to 2026-11-30 \
+  --watchlist docs/indexer/blocked-asset-targets.json
+bun run indexer validate --from 2026-11-01 --to 2026-11-30 \
+  --targets docs/indexer/blocked-asset-targets.json --queue <open-queue.json> --out docs/indexer/validation-2026-11.json
+bun run indexer status
+```
+
+Doppler supplies `RPC_URL_1`. It also injects the production `DATABASE_URL`,
+which the indexer does not use: it writes only to `INDEXER_DATABASE_URL`, which
+defaults to the local docker-compose database. A non-local URL is refused unless
+`--allow-remote-db` is passed. Error output has URLs redacted, because RPC URLs
+carry API keys.
+
+`run` catches up discovery to the head block first (`--no-discover` skips this),
+then processes days in order and skips completed days (`--force` re-runs them).
+
+## Pipeline
+
+```
+factory/registry events ──► dex.pools ◄── Curve pool_list(i) + coins(i) (Multicall)
+                                  │
+per UTC day D:                    ▼
+  eth_getLogs(all swap topics, blocks (close[D-1], close[D]])   adaptive range splitting
+      └─► decode per family ─► Dune-style filters ─► dex.hourly_bars
+  Multicall at close[D]: reserves / slot0+liquidity+balances / Curve balances+get_dy /
+      Balancer getPoolTokens+weights for the active pools ──► dex.pool_states
+  Multicall at close[D]: Chainlink USD feeds ──► anchors
+  breadth-first USD graph over deep pools ──► dex.daily_prices
+```
+
+### Discovery
+
+- Uniswap v2 / SushiSwap `PairCreated`, Uniswap v3 `PoolCreated`, Balancer v2
+  `PoolRegistered` + `TokensRegistered` (the Vault). Fetched from each factory's
+  deployment block, not from 2021-01-01, so pools created earlier (USDC/WETH v2,
+  2020 Curve pools) are included. Checkpointed after every log chunk.
+- Curve factory events mostly omit the pool address, so Curve sources enumerate
+  `pool_count()`/`pool_list(i)` at the head block, then read `coins(i)` with both
+  the `uint256` and `int128` index ABIs to detect which the pool uses. Creation
+  blocks come from deployment events when they carry the pool or when the event
+  count matches `pool_count()`; otherwise `created_block` is null.
+- Metapools are linked after discovery: a two-coin pool whose last coin is
+  another Curve pool's LP token gets `basePool` and `underlying` in `meta`, so
+  `TokenExchangeUnderlying` and `get_dy_underlying` price the meta coin directly
+  against the base pool's coins.
+- Native ETH (`0xEeee…`) is stored as WETH.
+- Token `decimals()`/`symbol()` are read lazily, with Multicall, only for
+  tokens in pools that trade or are read. 8 of 10 v2 pairs never matter.
+
+### Trades → hourly bars
+
+One `eth_getLogs` query per block range covers every family: `topics[0]` is the
+OR of all swap topics, with no address filter. Logs from contracts that are not
+discovered pools (other forks reusing the event) are dropped. The range starts
+at the previous day's final span, halves on any provider error ("too many
+results", response size, timeout) and grows while responses stay under 3k logs.
+Rate limits and endpoint cooldowns wait instead of splitting. Logs carry
+`blockTimestamp` on our provider, so trades go into exact hourly buckets.
+
+Each trade is oriented to the stored pair (`token < quote` by address) and
+filtered per (pool, pair, day):
+
+| Rule | Default | Needs |
+|---|---|---|
+| dust | notional < $10 | previous day's USD price of either side |
+| outsized | notional > 10% of pool TVL | previous close TVL |
+| median band | price outside [m/3, 3m], m = median of the previous 7 daily VWAPs (today's median before history exists) | — |
+| MAD | robust z-score > 6 (n ≥ 5) | — |
+
+Rules that need a USD value skip a trade whose notional is unknown, rather than
+guessing. Bars store filtered volume in both tokens, kept and dropped counts,
+last price and last trade block. Raw swaps are not stored.
+
+### Close state
+
+At each day's close block (the last block with timestamp ≤ 23:59:59, found by
+interpolation search from the previous close), pools in the active set are
+read with Multicall:
+
+- active set: traded in the last 7 days, pools holding a watchlist token, and
+  pools whose TVL was above the floor at the previous close;
+- Uniswap v2: `getReserves`. v3: `slot0`, `liquidity`, both `balanceOf`s (no
+  price when in-range liquidity is zero). Curve: `balances(i)`, `fee()`, then a
+  second Multicall with `get_dy` both ways at 0.1% of the pool balance. Their
+  geometric mean cancels the fee. Metapools also get `get_dy_underlying`
+  (fee-corrected). Balancer: `getPoolTokens`, plus `getNormalizedWeights` for the
+  weighted spot. Stable/composable Balancer pools have no closed-form spot here
+  and price from trades only.
+
+Multicall3 (`0xcA11…CA11`, mainnet block 14,353,601) is used where deployed,
+Multicall2 `tryAggregate(false, …)` (block 12,336,033) before it, and plain
+`eth_call` before both. An aggregate that fails as a whole is split in halves
+until the failing calls are isolated.
+
+### USD graph
+
+- Anchors: every Chainlink USD feed in `src/sources/chainlink/feeds.ts` (plus
+  ETH-quoted feeds × ETH/USD), read at the close block. Answers older than 2 days
+  are rejected. Confidence is 0.8 past one day of age.
+- Hop n prices a token from pools pairing it with tokens priced at hop n−1,
+  where the priced side holds at least $20k. That is the service's existing
+  `MIN_QUOTE_LIQUIDITY_USD`. Rate: close spot when available, else the day's
+  filtered VWAP.
+- Candidates more than 5% from the liquidity-weighted median are dropped. The
+  rest are averaged, weighted by priced-side liquidity.
+- A token below confidence 0.4 is emitted but does not price further tokens.
+  Max 4 hops.
+- Anchors keep the Chainlink price, and also get a DEX-only price from pools
+  against other anchors (`dex_price`). The validation uses it.
+
+### Confidence
+
+Confidence is a product of factors, each stored in `details.factors`:
+
+| Factor | Range |
+|---|---|
+| liquidity: priced-side USD on a log scale, $20k → 0.3, $20M → 1 | 0.3–1 |
+| hops from an anchor | 1, 0.9, 0.8, 0.65, 0.5 |
+| cross-pool agreement (dispersion and kept weight); a single pool scores 0.75 | 0.6–1 |
+| freshness: traded today 1, state changed 0.85, stale 0.5 | 0.5–1 |
+| close spot vs VWAP gap (0.9 when only one exists) | 0.5–1 |
+| sqrt of the parent tokens' confidence | 0–1 |
+
+## Tables (`dex` schema)
+
+| Table | Key | Contents |
+|---|---|---|
+| `pools` | chain, pool_id | address, source, kind, tokens[], fee, created block, decoder meta |
+| `tokens` | chain, address | symbol, decimals |
+| `checkpoints` | chain, stage | discovery block per source; last completed day |
+| `days` | chain, day | close block, first block, run stats (RPC calls by method, logs, timings) |
+| `hourly_bars` | chain, pool, token, quote, hour | filtered volume, counts, last price |
+| `pool_states` | chain, pool, day | balances, spot quotes, TVL, state hash |
+| `daily_prices` | chain, token, day | price, confidence, liquidity, volume, method, hops, source pools, DEX-only price for anchors |
+
+Every write is an upsert, or a delete-then-insert scoped to one day, so
+re-running any stage is idempotent. The migration is `drizzle/0005_dex_indexer.sql`.
+
+## Adding a chain or a DEX
+
+- A DEX that reuses a family (a Uniswap v2/v3 fork, another Curve factory, a
+  Balancer v2 deployment) is one `DexSource` entry in `src/indexer/config.ts`.
+- A new family (Solidly/Velodrome/Aerodrome, Uniswap v4) is one `DexDecoder`
+  in `src/indexer/dex/` (discovery, swap topics and decoding, state calls) plus
+  a case in `dex/index.ts`. Solidly pairs are v2-shaped with a `stable` flag and
+  a different `Swap`/`PairCreated` ABI. v4 needs the PoolManager singleton
+  (`Initialize` for discovery, `Swap` keyed by pool id) and StateView for slot0.
+  It is shaped like the Balancer family here.
+- A chain is one `IndexerChainConfig` entry: wrapped native, Multicall
+  deployments with their first block, sources, and the Chainlink feeds already
+  in `feeds.ts`. The RPC comes from `RPC_URL_<chainId>`.
+
+## Plugging into the service later
+
+These are out of scope for milestone 1:
+
+- As a historical source in the repair graph: an adapter that reads
+  `dex.daily_prices` for (chain, token, day) and returns the price only above a
+  confidence threshold. It would be placed after DeFiLlama and Chainlink, and
+  before LiveCoinWatch. The row's `block`, `source_pools` and `details`
+  make the evidence auditable. Finalized writes to `token_prices` would go
+  through the existing repair queue, with a new `source` value in
+  `SOURCE_PRIORITY`.
+- Serving through the API: the same rows, or a materialized view.
