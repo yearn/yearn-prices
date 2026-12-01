@@ -13,12 +13,10 @@ export async function findBlockAtOrBefore(
   let high = await rpc.blockNumber()
   let highTs = await rpc.blockTimestamp(high)
   if (highTs <= timestamp) return high
-  let low = 1
-  let lowTs = await rpc.blockTimestamp(low)
-  if (hint && hint.timestamp <= timestamp && hint.block > low) {
-    low = hint.block
-    lowTs = hint.timestamp
-  }
+  // A usable hint replaces the genesis bound, which some chains (Optimism before Bedrock) do not serve.
+  const useHint = hint !== undefined && hint.timestamp <= timestamp && hint.block > 1
+  let low = useHint ? hint.block : 1
+  let lowTs = useHint ? hint.timestamp : await rpc.blockTimestamp(low)
   if (lowTs > timestamp) throw new Error(`timestamp ${timestamp} precedes block ${low}`)
 
   for (let probes = 0; high - low > 1; probes += 1) {

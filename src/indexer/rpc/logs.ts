@@ -1,4 +1,4 @@
-import { type IndexerRpc, isTransientRpcError, type LogFilter, type RawLog, sleep } from './client'
+import { type IndexerRpc, isTransientRpcError, type LogFilter, logBackoff, type RawLog, sleep } from './client'
 
 export interface AdaptiveLogOptions {
   /** First block span to request. */
@@ -44,6 +44,7 @@ export async function fetchLogsAdaptive(
       if (isTransientRpcError(error)) {
         rpc.metrics.retries += 1
         if (transientDelay > 600_000) throw error
+        logBackoff(`eth_getLogs [${cursor}, ${end}]`, transientDelay, error)
         await sleep(transientDelay)
         transientDelay *= 2
         continue

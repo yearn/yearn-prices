@@ -60,6 +60,16 @@ export function isRevert(error: unknown): boolean {
   )
 }
 
+/** One line per backoff, so a long provider cooldown is visible. URLs are redacted: they carry API keys. */
+export function logBackoff(what: string, delayMs: number, error: unknown): void {
+  const reason = messageOf(error)
+    .replace(/https?:\/\/\S+/g, '<url>')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160)
+  console.warn(`rpc: ${what}; waiting ${Math.round(delayMs / 1000)}s (${reason})`)
+}
+
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
@@ -78,6 +88,7 @@ export async function withTransientRetry<T>(metrics: RpcMetrics, run: () => Prom
     } catch (error) {
       if (!isTransientRpcError(error) || attempt >= MAX_TRANSIENT_ATTEMPTS) throw error
       metrics.retries += 1
+      logBackoff('transient error', delay, error)
       await sleep(delay)
       delay = Math.min(MAX_BACKOFF_MS, delay * 2)
     }

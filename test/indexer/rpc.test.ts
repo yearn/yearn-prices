@@ -152,4 +152,14 @@ describe('findBlockAtOrBefore', () => {
       expect(timestamps(block + 1)).toBeGreaterThan(ts)
     }
   })
+
+  it('starts from the hint without reading pruned history', async () => {
+    const timestamps = (block: number) => {
+      if (block < 5_000) throw new Error(`block ${block} could not be found`)
+      return block * 2
+    }
+    const rpc = fakeRpc({ head: 20_000, timestamps })
+    const block = await findBlockAtOrBefore(rpc, 30_001, { block: 6_000, timestamp: 12_000 })
+    expect(block).toBe(15_000)
+  })
 })
