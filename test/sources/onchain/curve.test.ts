@@ -247,6 +247,45 @@ describe('curveAdapter', () => {
     expect(priced.path?.priceUsd).toBeCloseTo(2)
   })
 
+  it('counts native ETH held by a pool that lists WETH as its coin', async () => {
+    // PRISMA/ETH crypto pool at mainnet block 21676305 (2025-01-21 23:59:59 UTC).
+    // coins(0) is WETH, but the pool unwraps deposits: WETH.balanceOf(pool) is 0
+    // and its native balance equals balances(0).
+    const POOL = '0x322135dd9cbae8afa84727d9ae1434b5b3eba44b'
+    const PRISMA_ETH_LP = '0xb34e1a3d07f9d180bc2fdb9fd90b8994423e33c1'
+    const PRISMA = '0xda47862a83dac0c112ba89c6abc2159b95afd71c'
+    const ethRaw = 16_201_067_063_856_002_466n
+    const prismaRaw = 1_228_937_063_001_814_568_823_895n
+    const pool = (nativeBalance?: bigint) => ({
+      [PRISMA_ETH_LP]: { minter: POOL, decimals: 18, totalSupply: 4_072_733_492_996_709_418_766n },
+      [POOL]: {
+        token: PRISMA_ETH_LP,
+        N_COINS: 2n,
+        coins: [WETH, PRISMA],
+        balances: [ethRaw, prismaRaw],
+        ...(nativeBalance == null ? {} : { nativeBalance })
+      },
+      [WETH]: { decimals: 18, balanceOf: 0n },
+      [PRISMA]: { decimals: 18, balanceOf: prismaRaw }
+    })
+    const prices = { [WETH]: 3324.29, [PRISMA]: 0.0427632 }
+
+    const held = await priceWith(curveAdapter(adapterOptions(pool(ethRaw))), prices, PRISMA_ETH_LP)
+    expect(held.path?.priceUsd).toBeCloseTo(26.128, 2)
+    expect(held.path?.metadata.coins).toContainEqual(expect.objectContaining({ balanceRaw: ethRaw.toString() }))
+    expect(JSON.stringify(held.path?.metadata.coins)).not.toContain('recordedBalanceRaw')
+
+    // Without the native balance, only the PRISMA half would be valued (the stored 12.90).
+    const unreadable = await priceWith(curveAdapter(adapterOptions(pool())), prices, PRISMA_ETH_LP)
+    expect(unreadable.path?.priceUsd).toBeCloseTo(12.904, 2)
+
+    // A native balance short of the record still caps the leg at what the pool holds.
+    const short = await priceWith(curveAdapter(adapterOptions(pool(ethRaw / 2n))), prices, PRISMA_ETH_LP)
+    expect(short.path?.metadata.coins).toContainEqual(
+      expect.objectContaining({ balanceRaw: (ethRaw / 2n).toString(), recordedBalanceRaw: ethRaw.toString() })
+    )
+  })
+
   it('returns no price when no coin count is authoritative', async () => {
     const result = await priceWith(curveAdapter(adapterOptions({ [LP]: { minter: CURVE_POOL, decimals: 18 } })), {}, LP)
 

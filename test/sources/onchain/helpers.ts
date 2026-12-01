@@ -27,6 +27,12 @@ export function fakeClient(reads: ContractReads): PublicClient {
     async getBlock() {
       return { number: BLOCK_NUMBER, timestamp: BigInt(BLOCK_TIMESTAMP) }
     },
+    /** Native balance from `nativeBalance` on the address entry; a missing entry fails the read. */
+    async getBalance({ address }: { address: string }) {
+      const value = reads[address.toLowerCase()]?.nativeBalance
+      if (typeof value !== 'bigint') throw new Error(`no native balance fixture for ${address}`)
+      return value
+    },
     async readContract({
       address,
       functionName,
