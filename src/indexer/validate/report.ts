@@ -200,15 +200,30 @@ export async function runValidation(
 
   const broad: Record<string, number[]> = Object.fromEntries(CONFIDENCE_BUCKETS.map(([label]) => [label, []]))
   const worst: Array<{ token: string; day: string; error: number; confidence: number; liquidity: number | null }> = []
+  const gross = new Map<
+    string,
+    { token: string; days: number; dexPrices: number[]; referencePrices: number[]; confidences: number[] }
+  >()
   for (const token of topTokens) {
     for (const timestamp of dayTimestamps) {
       const row = byKey.get(`${token}:${timestamp}`)
       const reference = llama.cache[`${token}:${timestamp}`]
       if (!row || !reference) continue
       const error = row.price / reference.price - 1
+      worst.push({ token, day: row.day, error, confidence: row.confidence, liquidity: row.liquidityUsd })
+      // A >10x disagreement is listed separately: it is either a broken reference or a broken
+      // price, and either way it would swamp the band statistics.
+      if (Math.abs(Math.log10(row.price / reference.price)) > 1) {
+        const entry = gross.get(token) ?? { token, days: 0, dexPrices: [], referencePrices: [], confidences: [] }
+        entry.days += 1
+        entry.dexPrices.push(row.price)
+        entry.referencePrices.push(reference.price)
+        entry.confidences.push(row.confidence)
+        gross.set(token, entry)
+        continue
+      }
       const bucket = CONFIDENCE_BUCKETS.find(([, lo, hi]) => row.confidence >= lo && row.confidence < hi)
       if (bucket) broad[bucket[0]].push(error)
-      worst.push({ token, day: row.day, error, confidence: row.confidence, liquidity: row.liquidityUsd })
     }
   }
   worst.sort((a, b) => Math.abs(b.error) - Math.abs(a.error))
@@ -311,7 +326,14 @@ export async function runValidation(
     broad: {
       tokens: topTokens.length,
       byConfidence: Object.fromEntries(Object.entries(broad).map(([label, errors]) => [label, errorStats(errors)])),
-      worst: worst.slice(0, 25)
+      worst: worst.slice(0, 25),
+      grossDisagreements: [...gross.values()].map((entry) => ({
+        token: entry.token,
+        days: entry.days,
+        medianDexPrice: median(entry.dexPrices),
+        medianReferencePrice: median(entry.referencePrices),
+        medianConfidence: median(entry.confidences)
+      }))
     },
     assets: assetRows,
     targets: {
@@ -349,6 +371,13 @@ type Report = {
   }>
   broad: {
     tokens: number
+    grossDisagreements: Array<{
+      token: string
+      days: number
+      medianDexPrice: number | null
+      medianReferencePrice: number | null
+      medianConfidence: number | null
+    }>
     byConfidence: Record<string, ReturnType<typeof errorStats>>
     worst: Array<{ token: string; day: string; error: number; confidence: number; liquidity: number | null }>
   }
@@ -413,6 +442,20 @@ function renderMarkdown(report: Report): string {
     lines.push(
       `| ${label} | ${stats.n} | ${pct(stats.median)} | ${pct(stats.p90)} | ${stats.n ? pct(stats.within1 / stats.n, 0) : 'n/a'} | ${stats.n ? pct(stats.within5 / stats.n, 0) : 'n/a'} |`
     )
+  }
+  if (report.broad.grossDisagreements.length) {
+    lines.push(
+      '',
+      'Token-days where the DEX price and DeFiLlama differ by more than 10x are excluded above and listed here:',
+      '',
+      '| Token | Days | Median DEX price | Median DeFiLlama price | Median confidence |',
+      '|---|---:|---:|---:|---:|'
+    )
+    for (const entry of report.broad.grossDisagreements) {
+      lines.push(
+        `| \`${entry.token}\` | ${entry.days} | ${entry.medianDexPrice?.toPrecision(4)} | ${entry.medianReferencePrice?.toPrecision(4)} | ${entry.medianConfidence?.toFixed(2)} |`
+      )
+    }
   }
   lines.push('', '## Blocked assets (coverage snapshot) and their open targets in the window', '')
   lines.push(

@@ -54,6 +54,9 @@ export interface PoolState {
   fingerprint: string
   /** Pool fee as a fraction, when the pool reports it (Curve). */
   fee?: number | null
+  /** Concentrated liquidity: current tick and active liquidity, for phase-2 depth reads. */
+  tick?: number
+  liquidity?: bigint
 }
 
 export interface DiscoveryContext {

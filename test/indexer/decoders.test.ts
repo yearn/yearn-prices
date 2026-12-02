@@ -5,7 +5,7 @@ import { CURVE_SWAP_TOPICS, curve, linkMetapools } from '../../src/indexer/dex/c
 import type { PoolRecord, TokenInfo } from '../../src/indexer/dex/types'
 import { uniswapV2 } from '../../src/indexer/dex/uniswap-v2'
 import { priceFromSqrtX96, uniswapV3 } from '../../src/indexer/dex/uniswap-v3'
-import { bandAmounts, hookFlags, uniswapV4Decoder } from '../../src/indexer/dex/uniswap-v4'
+import { activeRange, bandWords, hookFlags, rangeAmounts, uniswapV4Decoder } from '../../src/indexer/dex/uniswap-v4'
 import { orientTrade } from '../../src/indexer/ingest/day'
 import type { RawLog } from '../../src/indexer/rpc/client'
 
@@ -259,11 +259,18 @@ describe('uniswap v4', () => {
     expect(decoder.decodeSwap(swapLog(-3_000_000_000n, 10n ** 18n), v4pool(true))).toBeNull()
   })
 
-  it('reports active-liquidity depth within the band', () => {
-    // sqrtP = 1 (raw), L = 1e6: each side holds L * (1 - 1/sqrt(1.1)).
-    const [a0, a1] = bandAmounts(2n ** 96n, 1_000_000n)
-    expect(Number(a0)).toBeCloseTo(1e6 * (1 - 1 / Math.sqrt(1.1)), -1)
-    expect(a0).toBe(a1)
-    expect(bandAmounts(0n, 1n)).toEqual([0n, 0n])
+  it('bounds depth by the nearest initialized ticks inside the ±1% band', () => {
+    // Current tick 10 at spacing 1: initialized ticks at 5 and 20 bound the active range.
+    const words = new Map([[0, (1n << 5n) | (1n << 20n)]])
+    expect(bandWords(10, 1)).toEqual([-1, 0])
+    expect(activeRange(10, 1, words)).toEqual([5, 20])
+    // No initialized tick within the band: the band edges bound it.
+    expect(activeRange(10, 1, new Map([[0, 0n]]))).toEqual([-90, 110])
+    // sqrtP = 1 (tick 0), L = 1e6, range [-100, 100]: each side holds L * (1 - 1.0001^-50).
+    const [a0, a1] = rangeAmounts(2n ** 96n, 1_000_000n, -100, 100)
+    expect(Number(a0)).toBeCloseTo(1e6 * (1 - 1.0001 ** -50), -1)
+    expect(Number(a1)).toBeCloseTo(1e6 * (1 - 1.0001 ** -50), -1)
+    // A tight range holds proportionally less than the band would claim.
+    expect(Number(rangeAmounts(2n ** 96n, 1_000_000n, -1, 1)[0])).toBeLessThan(Number(a0) / 50)
   })
 })

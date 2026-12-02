@@ -11,7 +11,8 @@ const EVENTS = parseAbi([
 ])
 const STATE_VIEW_ABI = parseAbi([
   'function getSlot0(bytes32 poolId) view returns (uint160 sqrtPriceX96, int24 tick, uint24 protocolFee, uint24 lpFee)',
-  'function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)'
+  'function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)',
+  'function getTickBitmap(bytes32 poolId, int16 tick) view returns (uint256 tickBitmap)'
 ])
 
 const INITIALIZE = encodeEventTopics({ abi: EVENTS, eventName: 'Initialize' })[0] as Hex
@@ -23,8 +24,8 @@ const BEFORE_SWAP_RETURNS_DELTA = 1 << 3
 const AFTER_SWAP_RETURNS_DELTA = 1 << 2
 /** fee == 0x800000 marks a dynamic-fee pool. */
 const DYNAMIC_FEE = 0x800000
-/** Depth band: the active liquidity's token amounts within ±10% of the current price. */
-const DEPTH_BAND = 1.1
+/** Depth band: ±1% of price is ±100 ticks (1.0001^100 ≈ 1.01). */
+const BAND_TICKS = 100
 
 export interface UniswapV4Meta {
   hooks: string
@@ -42,19 +43,58 @@ export function hookFlags(hooks: string): { customCurve: boolean } {
 }
 
 /**
- * Raw token amounts the active liquidity holds within ±10% of the price,
- * assuming that liquidity spans the band. A v4 pool has no balance of its own
- * (the PoolManager holds every pool's tokens), so this stands in for depth.
+ * Raw token amounts the active liquidity holds between `lowerTick` and
+ * `upperTick` around the current price: token0 above the price, token1 below.
+ * Liquidity is constant between initialized ticks, so with the nearest
+ * initialized ticks (clipped to the band) as bounds this is exact for the
+ * active range and ignores liquidity beyond it (a lower bound on depth).
  */
-export function bandAmounts(sqrtPriceX96: bigint, liquidity: bigint): [bigint, bigint] {
+export function rangeAmounts(
+  sqrtPriceX96: bigint,
+  liquidity: bigint,
+  lowerTick: number,
+  upperTick: number
+): [bigint, bigint] {
   if (sqrtPriceX96 === 0n || liquidity === 0n) return [0n, 0n]
   const sqrtP = Number(sqrtPriceX96) / 2 ** 96
-  const shrink = 1 - 1 / Math.sqrt(DEPTH_BAND)
+  const sqrtLower = 1.0001 ** (lowerTick / 2)
+  const sqrtUpper = 1.0001 ** (upperTick / 2)
   const l = Number(liquidity)
-  const amount0 = (l / sqrtP) * shrink
-  const amount1 = l * sqrtP * shrink
+  const amount0 = sqrtUpper > sqrtP ? l * (1 / sqrtP - 1 / sqrtUpper) : 0
+  const amount1 = sqrtP > sqrtLower ? l * (sqrtP - sqrtLower) : 0
   const toBig = (value: number) => (Number.isFinite(value) && value > 0 ? BigInt(Math.floor(value)) : 0n)
   return [toBig(amount0), toBig(amount1)]
+}
+
+/** Bitmap words (int16 positions) covering the band around `tick`, in compressed ticks. */
+export function bandWords(tick: number, tickSpacing: number): number[] {
+  const compressed = (value: number) => Math.floor(value / tickSpacing)
+  const first = compressed(tick - BAND_TICKS) >> 8
+  const last = compressed(tick + BAND_TICKS) >> 8
+  const words: number[] = []
+  for (let word = first; word <= last; word += 1) words.push(word)
+  return words
+}
+
+/**
+ * The active range's bounds from bitmap words: the nearest initialized tick at
+ * or below `tick` and above it, clipped to ±BAND_TICKS.
+ */
+export function activeRange(tick: number, tickSpacing: number, words: Map<number, bigint>): [number, number] {
+  let lower = tick - BAND_TICKS
+  let upper = tick + BAND_TICKS
+  const current = Math.floor(tick / tickSpacing)
+  for (const [word, bitmap] of words) {
+    if (bitmap === 0n) continue
+    for (let bit = 0; bit < 256; bit += 1) {
+      if (((bitmap >> BigInt(bit)) & 1n) === 0n) continue
+      const compressed = word * 256 + bit
+      const boundary = compressed * tickSpacing
+      if (compressed <= current && boundary > lower) lower = boundary
+      if (compressed > current && boundary < upper) upper = boundary
+    }
+  }
+  return [lower, upper]
 }
 
 /** Uniswap v4: one PoolManager per chain; pools are keyed by their 32-byte id. */
@@ -150,8 +190,40 @@ export function uniswapV4Decoder(source: Pick<DexSource, 'address' | 'stateView'
       if (!meta.customCurve && d0 !== null && d1 !== null && slot0[0] > 0n && liquidity > 0n) {
         spot.push({ token: token0, quote: token1, price: priceFromSqrtX96(slot0[0], d0, d1) })
       }
-      const [band0, band1] = meta.customCurve ? [0n, 0n] : bandAmounts(slot0[0], liquidity)
-      return { balances: [band0, band1], spot, fingerprint: `${slot0[0]}:${liquidity}` }
+      // Depth is filled in by phase 2 from the tick bitmap; until then the pool counts as shallow.
+      return {
+        balances: [0n, 0n],
+        spot,
+        fingerprint: `${slot0[0]}:${liquidity}`,
+        tick: Number(slot0[1]),
+        liquidity: meta.customCurve ? 0n : liquidity
+      }
+    },
+
+    quoteCalls(pool, state) {
+      const meta = pool.meta as unknown as UniswapV4Meta
+      if (state.tick === undefined || !state.liquidity) return []
+      return bandWords(state.tick, meta.tickSpacing || 1).map((word) => ({
+        target: stateView,
+        data: encode(STATE_VIEW_ABI, 'getTickBitmap', [pool.poolId, word])
+      }))
+    },
+
+    decodeQuotes(pool, state, results) {
+      const meta = pool.meta as unknown as UniswapV4Meta
+      if (state.tick === undefined || !state.liquidity) return []
+      const spacing = meta.tickSpacing || 1
+      const words = new Map<number, bigint>()
+      bandWords(state.tick, spacing).forEach((word, index) => {
+        words.set(word, decodeOrNull<bigint>(STATE_VIEW_ABI, 'getTickBitmap', results[index]) ?? 0n)
+      })
+      const [lower, upper] = activeRange(state.tick, spacing, words)
+      const sqrtPrice = BigInt(state.fingerprint.split(':')[0])
+      // The phase-1 state object is shared, so depth lands in its balances.
+      const [amount0, amount1] = rangeAmounts(sqrtPrice, state.liquidity, lower, upper)
+      state.balances[0] = amount0
+      state.balances[1] = amount1
+      return []
     }
   }
 }
