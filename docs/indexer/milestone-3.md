@@ -22,7 +22,7 @@ milestone 5 report.
 | Berachain (80094) | 10 / 4 | 0.05–0.23% | 87% (30) | 10 / 6 of 46 | 14 | 11 s | 1 MB |
 | Katana (747474) | 9 / 6 | 0.04–0.18% | 100% (18) | 28 / 22 of 170 | 17 | 5 s | 0.4 MB |
 | Robinhood (4663) | 130 / 22 | 0.01–0.13% | 75% (454) | 6 / 6 of 12 | 376 | 331 s | 24 MB |
-| Base (8453) | pending: discovery still running | | | | | | |
+| Base (8453) | 487 / 40 | 0.07–0.11% | 94% (540) | 160 / 64 of 793 | 545 | 296 s | 57 MB |
 
 Notes:
 
@@ -44,9 +44,13 @@ Notes:
 - **Gnosis** prices few tokens. Its largest unindexed factory (an unverified
   Uniswap v3 deployment, about 15% of v2/v3 swaps) is excluded, and WETH has no
   pool above the floor against another anchor (confidence 0.6, oracle-only).
-- **Base** discovery is still running: 3.1M Uniswap v2 pairs, 1.9M v3 pools and
-  over 14.8M v4 pools so far, nearly all launchpad tokens (Clanker, Zora and
-  similar). The Base row will be filled in a follow-up commit on this PR.
+- **Base** has the most pools by far: 20.6M, including 15.6M Uniswap v4 pools,
+  3.1M v2 pairs and 1.9M v3 pools. Nearly all are launchpad tokens (Clanker,
+  Zora and similar). Discovery is a one-time cost: 3,703 requests over 7.8 hours.
+  It makes `pools` and `tokens` the largest tables (11.5 GB and 4.4 GB for all
+  chains). Only pools that have held the floor are stored day to day: about
+  1,000 per day. The rest cost nothing after discovery. Base sees about 1.6M
+  swap logs a day, so it is the costliest chain per day after mainnet.
 - **Robinhood** discovery found 1.8M pools, almost all launchpad tokens. About
   5.5k are read per day and about 380 are tracked. It is the costliest
   chain per day because its swap volume is high: 1.6M logs a day.

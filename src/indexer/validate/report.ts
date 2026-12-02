@@ -341,7 +341,7 @@ export async function runValidation(
   const counts = await store.rowCounts(chainId, from, toExclusive)
 
   const report = {
-    window: { from, to, days: days.length },
+    window: { from, to, days: days.length, chainId },
     generatedAt: new Date().toISOString(),
     targetsSnapshotAt: targetFile?.snapshotAt ?? null,
     defillama: { batchRequests: llama.requests, failedBatches: llama.failedBatches },
@@ -382,7 +382,7 @@ export async function runValidation(
 }
 
 type Report = {
-  window: { from: string; to: string; days: number }
+  window: { from: string; to: string; days: number; chainId: number }
   targetsSnapshotAt: string | null
   defillama: { batchRequests: number; failedBatches: number }
   majors: Array<{
@@ -442,7 +442,7 @@ type Report = {
 function renderMarkdown(report: Report): string {
   const lines: string[] = []
   lines.push(
-    `# DEX indexer validation: ${report.window.from} to ${report.window.to} (${report.window.days} days, chain 1)`,
+    `# DEX indexer validation: ${report.window.from} to ${report.window.to} (${report.window.days} days, chain ${report.window.chainId})`,
     ''
   )
   lines.push(
@@ -501,7 +501,7 @@ function renderMarkdown(report: Report): string {
     )
   }
   if (report.queue) {
-    lines.push('', '## Open chain-1 repair queue rows in the window', '')
+    lines.push('', `## Open chain-${report.window.chainId} repair queue rows in the window`, '')
     lines.push(
       `${report.queue.rows} rows over ${report.queue.tokens} tokens; priced ${report.queue.priced} rows (${report.queue.pricedTokens} tokens).`,
       '',
