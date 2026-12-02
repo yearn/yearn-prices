@@ -57,6 +57,8 @@ export interface PoolState {
   /** Concentrated liquidity: current tick and active liquidity, for phase-2 depth reads. */
   tick?: number
   liquidity?: bigint
+  /** Initialized ticks within the depth band, found in phase 2. */
+  bandTicks?: number[]
 }
 
 export interface DiscoveryContext {
@@ -86,6 +88,9 @@ export interface DexDecoder {
   decodeState(pool: PoolRecord, results: Array<Hex | null>, tokens: Map<string, TokenInfo>): PoolState | null
   /** Optional phase 2 reads that need phase 1 balances (Curve get_dy). */
   quoteCalls?(pool: PoolRecord, state: PoolState): Call[]
+  /** Optional phase 3 reads that need phase 2 results (Uniswap v4 tick liquidity); they update the state in place. */
+  depthCalls?(pool: PoolRecord, state: PoolState): Call[]
+  decodeDepth?(pool: PoolRecord, state: PoolState, results: Array<Hex | null>): void
   decodeQuotes?(
     pool: PoolRecord,
     state: PoolState,

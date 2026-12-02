@@ -5,7 +5,7 @@ import { CURVE_SWAP_TOPICS, curve, linkMetapools } from '../../src/indexer/dex/c
 import type { PoolRecord, TokenInfo } from '../../src/indexer/dex/types'
 import { uniswapV2 } from '../../src/indexer/dex/uniswap-v2'
 import { priceFromSqrtX96, uniswapV3 } from '../../src/indexer/dex/uniswap-v3'
-import { activeRange, bandWords, hookFlags, rangeAmounts, uniswapV4Decoder } from '../../src/indexer/dex/uniswap-v4'
+import { bandWords, hookFlags, initializedTicks, uniswapV4Decoder, walkDepth } from '../../src/indexer/dex/uniswap-v4'
 import { orientTrade } from '../../src/indexer/ingest/day'
 import type { RawLog } from '../../src/indexer/rpc/client'
 
@@ -259,18 +259,22 @@ describe('uniswap v4', () => {
     expect(decoder.decodeSwap(swapLog(-3_000_000_000n, 10n ** 18n), v4pool(true))).toBeNull()
   })
 
-  it('bounds depth by the nearest initialized ticks inside the ±1% band', () => {
-    // Current tick 10 at spacing 1: initialized ticks at 5 and 20 bound the active range.
-    const words = new Map([[0, (1n << 5n) | (1n << 20n)]])
+  it('walks liquidity across initialized ticks inside the ±1% band', () => {
+    const words = new Map([[0, (1n << 5n) | (1n << 20n) | (1n << 200n)]])
     expect(bandWords(10, 1)).toEqual([-1, 0])
-    expect(activeRange(10, 1, words)).toEqual([5, 20])
-    // No initialized tick within the band: the band edges bound it.
-    expect(activeRange(10, 1, new Map([[0, 0n]]))).toEqual([-90, 110])
-    // sqrtP = 1 (tick 0), L = 1e6, range [-100, 100]: each side holds L * (1 - 1.0001^-50).
-    const [a0, a1] = rangeAmounts(2n ** 96n, 1_000_000n, -100, 100)
-    expect(Number(a0)).toBeCloseTo(1e6 * (1 - 1.0001 ** -50), -1)
-    expect(Number(a1)).toBeCloseTo(1e6 * (1 - 1.0001 ** -50), -1)
-    // A tight range holds proportionally less than the band would claim.
-    expect(Number(rangeAmounts(2n ** 96n, 1_000_000n, -1, 1)[0])).toBeLessThan(Number(a0) / 50)
+    // Tick 200 is outside ±100 of tick 10; the others are returned nearest first.
+    expect(initializedTicks(10, 1, words)).toEqual([5, 20])
+    const sqrt0 = 2n ** 96n // price 1, tick 0
+    const shrink = 1 - 1.0001 ** -50
+    // No initialized ticks: the active liquidity spans the whole band.
+    const [full0, full1] = walkDepth(sqrt0, 0, 1_000_000n, new Map())
+    expect(Number(full0)).toBeCloseTo(1e6 * (1 / 1 - 1.0001 ** -50), -1)
+    expect(Number(full1)).toBeCloseTo(1e6 * shrink, -1)
+    // A position ending 10 ticks above (net -L when crossed upward) leaves nothing beyond it.
+    const [above] = walkDepth(sqrt0, 0, 1_000_000n, new Map([[10, -1_000_000n]]))
+    expect(Number(above)).toBeCloseTo(1e6 * (1 - 1.0001 ** -5), -1)
+    // A second position starting there (net +L) restores depth to the band edge.
+    const [both] = walkDepth(sqrt0, 0, 1_000_000n, new Map([[10, 0n]]))
+    expect(Number(both)).toBeCloseTo(Number(full0), -1)
   })
 })

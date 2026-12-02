@@ -274,6 +274,26 @@ async function readStates(
     const state = states.get(plan.pool.poolId) as PoolState
     state.spot.push(...(plan.decoder.decodeQuotes?.(plan.pool, state, slice, tokens) ?? []))
   }
+
+  const phase3 = plans
+    .filter((plan) => plan.decoder.depthCalls && states.has(plan.pool.poolId))
+    .map((plan) => ({
+      ...plan,
+      calls: plan.decoder.depthCalls?.(plan.pool, states.get(plan.pool.poolId) as PoolState) ?? []
+    }))
+    .filter((plan) => plan.calls.length > 0)
+  const depthResults = await multicall(
+    context.rpc,
+    context.chain.multicall,
+    phase3.flatMap((plan) => plan.calls),
+    block
+  )
+  offset = 0
+  for (const plan of phase3) {
+    const slice = depthResults.slice(offset, offset + plan.calls.length)
+    offset += plan.calls.length
+    plan.decoder.decodeDepth?.(plan.pool, states.get(plan.pool.poolId) as PoolState, slice)
+  }
   return states
 }
 
