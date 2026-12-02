@@ -354,6 +354,18 @@ export const OTHER_CHAINS: Record<number, IndexerChainConfig> = {
   146: chain(
     146,
     [
+      v3(
+        'shadow-cl',
+        '0xcD2d0637c94fe77C2896BbCBB174cefFb08DE6d7',
+        1_705_781,
+        'https://docs.shadow.so/pages/contract-addresses (ShadowV3Factory)'
+      ),
+      v2(
+        'shadow-legacy',
+        '0x2dA25E7446A70D7be65fd4c053948BEcAA6374c8',
+        4_028_276,
+        'https://docs.shadow.so/pages/contract-addresses (PairFactory)'
+      ),
       v2(
         'equalizer',
         '0xDDD9845Ba0D8f38d3045f804f67A1a8B9A528FcC',
