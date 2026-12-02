@@ -98,15 +98,17 @@ async function deploymentBlocks(
   )
   logs.sort((a, b) => logBlock(a) - logBlock(b) || logIndex(a) - logIndex(b))
   const blocks = new Map<string, number>()
-  for (const log of logs) {
-    if (log.topics[0] === POOL_ADDED && log.topics[1])
-      blocks.set(`0x${log.topics[1].slice(26)}`.toLowerCase(), logBlock(log))
-    else if (POOL_IN_DATA.has(log.topics[0])) blocks.set(`0x${log.data.slice(26, 66)}`.toLowerCase(), logBlock(log))
+  // A registry's PoolAdded marks when a pool was registered, which can be long after it was
+  // created (Fantom's 2pool: created April 2021, registered September 2021). Using it as the
+  // creation block would hide the pool before registration, so registries record no block.
+  const deployments = logs.filter((log) => log.topics[0] !== POOL_ADDED)
+  for (const log of deployments) {
+    if (POOL_IN_DATA.has(log.topics[0])) blocks.set(`0x${log.data.slice(26, 66)}`.toLowerCase(), logBlock(log))
   }
   // Factories whose events lack the pool: the i-th deployment is pool_list(i) when the counts agree.
-  if (blocks.size === 0 && logs.length === pools.length) {
+  if (blocks.size === 0 && deployments.length === pools.length && !context.source.curveRegistry) {
     pools.forEach((pool, index) => {
-      blocks.set(pool, logBlock(logs[index]))
+      blocks.set(pool, logBlock(deployments[index]))
     })
   }
   return blocks

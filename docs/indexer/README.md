@@ -9,7 +9,9 @@ service is involved.
 Milestone 1 covers Ethereum mainnet: Uniswap v2, SushiSwap, Uniswap v3, Curve
 (main registry, metapool factory, factory v2, crypto factory, stableswap-ng,
 tricrypto-ng, twocrypto-ng) and Balancer v2. Milestone 2 adds Uniswap v4 and a
-compact storage layout ([milestone 2 results](milestone-2.md)).
+compact storage layout ([milestone 2 results](milestone-2.md)). Milestone 3
+adds the other chains the price service serves ([chains and cited sources](chains.md),
+[milestone 3 results](milestone-3.md)).
 
 The milestone 1 validation results are in [validation.md](validation.md).
 
@@ -171,6 +173,71 @@ Confidence is a product of factors, each stored in `details.factors`:
 | freshness: traded today 1, state changed 0.85, stale 0.5 | 0.5–1 |
 | close spot vs VWAP gap (0.9 when only one exists) | 0.5–1 |
 | sqrt of the parent tokens' confidence | 0–1 |
+
+## Chains (milestone 3)
+
+| Chain | DEXes indexed | Anchors | v2/v3 swap coverage* |
+|---|---|---|---:|
+| Ethereum (1) | Uniswap v2/v3/v4, SushiSwap, Curve, Balancer v2 | Chainlink | – |
+| Optimism (10) | Uniswap v2/v3/v4, Velodrome v2 + Slipstream, Sushi v3, Solidly v3, Curve, Balancer v2/v3 | Chainlink, bridged WETH/USDC | 89% |
+| Base (8453) | Uniswap v2/v3/v4, Aerodrome v2 + Slipstream, Sushi v3, Solidly v3, Curve, Balancer v2/v3 | Chainlink, bridged WETH/USDC | 96% |
+| Arbitrum (42161) | Uniswap v2/v3/v4, Camelot v2/v3, Sushi v2/v3, Slipstream CL, Solidly v3, Curve, Balancer v2/v3 | Chainlink, bridged WETH/USDC | 96% |
+| Polygon (137) | Uniswap v2/v3/v4, QuickSwap v2/v3, Sushi v2/v3, Curve, Balancer v2 | Chainlink, bridged WETH/USDC | 98% |
+| Fantom (250) | SpookySwap, Equalizer, Wigoswap, SushiSwap, Beethoven X, Curve | bridged only (Multichain USDC/fUSDT/DAI/WETH/WBTC) | 61% |
+| Sonic (146) | Shadow (CL + legacy), Equalizer v2/v3, Beets v2/v3 | Chainlink, bridged WETH/USDC | 47% |
+| Gnosis (100) | Honeyswap, Swapr v2/v3, Sushi v2/v3, Curve, Balancer v2/v3 | Chainlink, bridged WXDAI/USDC/WETH | 79% |
+| Berachain (80094) | Kodiak v2/v3, BEX | bridged only (WETH/USDC.e/WBTC/USDT0) | 94% |
+| Katana (747474) | Katana Swap v2/v3 | Chainlink, bridged vbETH/vbUSDC | 100% (from 2026-08-19) |
+| Robinhood (4663) | Uniswap v2/v3/v4, Slipstream CL, Ramses v3, Kodiak v2/v3 | Chainlink, bridged WETH/USDC | 96% |
+
+\* Share of Uniswap-v2/Solidly/v3-style swap events in one sampled hour
+(2026-11-15 12:00 UTC) whose pool's `factory()` is an indexed source. v4,
+Curve and Balancer swaps come from singletons or registries and are fully
+covered. The excluded share is mostly factories with neither an official listing
+nor verified source:
+- Fantom: about 36% across three unverified factories;
+- Gnosis: about 15% on an unverified Uniswap v3 factory;
+- Sonic: 37% on an unidentified, unverified factory (`0xcb24…7a9d`);
+- Optimism: about 7% from pools that do not expose `factory()`.
+
+Sonic's Shadow factories come from Shadow's own contract-addresses page.
+
+**Citations.** Every source has one in [chains.md](chains.md): official docs
+or the project's GitHub where they list the address, otherwise the verified
+source on Sourcify (18 sources, mostly newer Slipstream factories that their
+READMEs do not list yet). SpookySwap's factory has only a secondary citation:
+its docs return HTTP 402 and the contract is unverified.
+
+**Anchors.**
+- Chainlink USD feeds per chain come from the service's `feeds.ts`.
+- Where no native feed answers (Fantom and Berachain always, other chains
+  before their feeds existed), canonical bridged WETH, stables and WBTC take the
+  mainnet Chainlink price at the same close, at 0.8× confidence (method
+  `bridged`). They are subject to the same DEX-corroboration factor as native
+  anchors. A depegged bridge (Fantom's Multichain assets after July 2023) is
+  caught only if pools against an independent anchor disagree. On Fantom no
+  independent anchor exists, so post-July-2023 Fantom prices should be read
+  with that in mind.
+
+**RPC limits found:**
+- The Katana RPC's `eth_getLogs` returns nothing before about block 40.39M
+  (2026-08-19), although receipts exist. Katana is indexed from then on, and
+  `lazyDiscovery` registers pools created earlier from their swap logs, after
+  checking `factory()` against the allowlist.
+- Optimism is served from Bedrock (block 105,235,063) and Arbitrum from Nitro
+  (block 22,207,817), via `firstServedBlock`.
+- HyperEVM (999) is not indexed: its configured RPC rejects requests (HTTP 401,
+  invalid access token). The live service cannot use it either.
+
+**Multicall before Multicall3.** Chains other than mainnet fall back to
+deployless Multicall3: its creation code runs inside an `eth_call`, so one
+request still carries a batch at blocks before Multicall3 was deployed (Arbitrum,
+Polygon, Fantom and Gnosis before March 2022).
+
+**Dedicated RPC.** The indexer reads `INDEXER_RPC_URL_<chainId>` when set,
+so a backfill can use a key separate from the live Worker's. Without it,
+`run` refuses more than 14 days on the shared `RPC_URL_<chainId>` unless
+`--allow-shared-rpc` is passed.
 
 ## Tables (`dex` schema)
 

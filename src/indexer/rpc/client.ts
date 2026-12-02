@@ -49,11 +49,23 @@ function messageOf(error: unknown): string {
   return parts.join(' ')
 }
 
-/** Rate limits, endpoint cooldowns and gateway failures: wait and retry the same request. */
+/**
+ * Rate limits, endpoint cooldowns, gateway failures and empty (null) JSON-RPC
+ * bodies, which viem reports as "Cannot destructure property 'error'": wait
+ * and retry the same request.
+ */
 export function isTransientRpcError(error: unknown): boolean {
-  return /too many requests|rate.?limit|cooling down|quota|\b429\b|\b502\b|\b503\b|\b504\b|ECONNRESET|socket|fetch failed/i.test(
+  return /too many requests|rate.?limit|cooling down|quota|\b429\b|\b502\b|\b503\b|\b504\b|ECONNRESET|socket|fetch failed|Cannot destructure property 'error'/i.test(
     messageOf(error)
   )
+}
+
+/**
+ * Request timeouts. Retried for single-answer requests (block headers, calls);
+ * eth_getLogs instead splits the range, since a big range is the usual cause.
+ */
+export function isTimeoutError(error: unknown): boolean {
+  return /took too long|timed out|TimeoutError|ETIMEDOUT/i.test(messageOf(error))
 }
 
 /** Execution reverts are answers, not failures. */
@@ -89,7 +101,7 @@ export async function withTransientRetry<T>(metrics: RpcMetrics, run: () => Prom
     try {
       return await run()
     } catch (error) {
-      if (!isTransientRpcError(error) || attempt >= MAX_TRANSIENT_ATTEMPTS) throw error
+      if (!(isTransientRpcError(error) || isTimeoutError(error)) || attempt >= MAX_TRANSIENT_ATTEMPTS) throw error
       metrics.retries += 1
       logBackoff('transient error', delay, error)
       await sleep(delay)
@@ -100,9 +112,19 @@ export async function withTransientRetry<T>(metrics: RpcMetrics, run: () => Prom
 
 const hex = (value: number) => `0x${value.toString(16)}` as Hex
 
+/**
+ * The indexer's own RPC: INDEXER_RPC_URL_<chainId> when set (a key separate
+ * from the live Worker's, so a backfill can never throttle or exhaust it),
+ * otherwise the shared RPC_URL_<chainId>.
+ */
+export function indexerRpcSource(chainId: number, env: Record<string, string | undefined> = process.env) {
+  const dedicated = env[`INDEXER_RPC_URL_${chainId}`]
+  return dedicated ? { shared: false, env: { [`RPC_URL_${chainId}`]: dedicated } } : { shared: true, env }
+}
+
 export function createIndexerRpc(chainId: number, client?: PublicClient | null): IndexerRpc {
-  const viem = client ?? getChainClient(chainId)
-  if (!viem) throw new Error(`RPC_URL_${chainId} is not configured`)
+  const viem = client ?? getChainClient(chainId, indexerRpcSource(chainId).env)
+  if (!viem) throw new Error(`INDEXER_RPC_URL_${chainId} / RPC_URL_${chainId} is not configured`)
   const metrics = new RpcMetrics()
   const timestamps = new Map<number, number>()
 

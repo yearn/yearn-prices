@@ -1,5 +1,6 @@
 import { type Hex, parseAbi } from 'viem'
-import type { IndexerChainConfig } from '../config'
+import { type IndexerChainConfig, indexerChain } from '../config'
+import { findBlockAtOrBefore } from '../rpc/blocks'
 import type { IndexerRpc } from '../rpc/client'
 import { decodeOrNull, encode, multicall } from '../rpc/multicall'
 import type { AnchorPrice } from './graph'
@@ -23,7 +24,8 @@ export async function readAnchors(
   rpc: IndexerRpc,
   chain: IndexerChainConfig,
   block: number,
-  closeTimestamp: number
+  closeTimestamp: number,
+  mainnet?: IndexerRpc
 ): Promise<{ anchors: AnchorPrice[]; rejected: Array<{ token: string; reason: string }> }> {
   const usd = Object.entries(chain.usdFeeds)
   const eth = Object.entries(chain.ethFeeds)
@@ -74,5 +76,55 @@ export async function readAnchors(
       source: `chainlink:${feed.feed.toLowerCase()}*eth`
     })
   })
+  // Bridged anchors: canonical bridged tokens without a usable native feed take the mainnet Chainlink
+  // price at the same close, at lower confidence (a bridge can depeg; see docs/indexer/README.md).
+  const missing = (chain.bridged ?? []).filter((entry) => {
+    if (anchors.some((anchor) => anchor.token === entry.token.toLowerCase())) return false
+    if (entry.until !== undefined && closeTimestamp >= entry.until) {
+      rejected.push({ token: entry.token.toLowerCase(), reason: 'bridge failed; no longer an anchor' })
+      return false
+    }
+    return true
+  })
+  if (missing.length && mainnet && chain.chainId !== 1) {
+    const prices = await mainnetCloses(mainnet, closeTimestamp)
+    for (const entry of missing) {
+      const reference = prices.get(entry.mainnetToken.toLowerCase())
+      if (!reference) {
+        rejected.push({ token: entry.token.toLowerCase(), reason: 'no mainnet anchor for bridged token' })
+        continue
+      }
+      anchors.push({
+        token: entry.token.toLowerCase(),
+        price: reference.price,
+        confidence: reference.confidence * BRIDGE_FACTOR,
+        source: `bridged:${reference.source}`,
+        method: 'bridged',
+        bridgeFactor: BRIDGE_FACTOR
+      })
+    }
+  }
   return { anchors, rejected }
+}
+
+/** Confidence multiplier for a price carried over from mainnet to a bridged token. */
+export const BRIDGE_FACTOR = 0.8
+
+const mainnetCache = new Map<number, Promise<Map<string, AnchorPrice>>>()
+let mainnetHint: { block: number; timestamp: number } | undefined
+
+/** Mainnet Chainlink anchors at the given close, cached per close timestamp across chains. */
+export function mainnetCloses(mainnet: IndexerRpc, closeTimestamp: number): Promise<Map<string, AnchorPrice>> {
+  let cached = mainnetCache.get(closeTimestamp)
+  if (!cached) {
+    cached = (async () => {
+      const block = await findBlockAtOrBefore(mainnet, closeTimestamp, mainnetHint)
+      mainnetHint = { block, timestamp: await mainnet.blockTimestamp(block) }
+      const { anchors } = await readAnchors(mainnet, indexerChain(1), block, closeTimestamp)
+      return new Map(anchors.map((anchor) => [anchor.token, anchor]))
+    })()
+    mainnetCache.set(closeTimestamp, cached)
+    cached.catch(() => mainnetCache.delete(closeTimestamp))
+  }
+  return cached
 }

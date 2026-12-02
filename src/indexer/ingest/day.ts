@@ -20,6 +20,7 @@ import { findBlockAtOrBefore } from '../rpc/blocks'
 import type { IndexerRpc } from '../rpc/client'
 import { fetchLogsAdaptive } from '../rpc/logs'
 import { multicall } from '../rpc/multicall'
+import { resolveLazyPools } from './lazy-pools'
 import { ensureTokens } from './tokens'
 
 const DAY = 86_400
@@ -32,6 +33,8 @@ export interface DayContext {
   watchlist: string[]
   pricing?: PricingOptions
   filters?: TradeFilterOptions
+  /** Mainnet RPC for bridged anchors on other chains. */
+  mainnet?: IndexerRpc
   /** Shared across days: pool and token lookups. */
   poolCache: Map<string, PoolRecord | null>
   tokenCache: Map<string, TokenInfo>
@@ -125,6 +128,29 @@ async function ingestTrades(
         const found = await store.poolsById(chain.chainId, unknown)
         for (const id of unknown) context.poolCache.set(id, null)
         for (const pool of found) context.poolCache.set(pool.poolId, pool)
+        if (chain.lazyDiscovery) {
+          const lazy = await resolveLazyPools(
+            rpc,
+            chain,
+            matched
+              .filter(
+                (item) =>
+                  context.poolCache.get(item.poolId) === null &&
+                  (item.decoder.kind === 'uniswap-v2' || item.decoder.kind === 'uniswap-v3')
+              )
+              .map((item) => ({ poolId: item.poolId, kind: item.decoder.kind as 'uniswap-v2' | 'uniswap-v3' }))
+              .filter((item, index, list) => list.findIndex((other) => other.poolId === item.poolId) === index),
+            closeBlock
+          )
+          if (lazy.length) {
+            await store.upsertPools(lazy)
+            for (const pool of await store.poolsById(
+              chain.chainId,
+              lazy.map((item) => item.poolId)
+            ))
+              context.poolCache.set(pool.poolId, pool)
+          }
+        }
       }
       for (const { decoder, poolId, log } of matched) {
         const pool = context.poolCache.get(poolId)
@@ -458,7 +484,11 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
   const prevDay = dayString(dayStart - DAY)
   const prevRow = await store.getDay(chain.chainId, prevDay)
   const { closeBlock, firstBlock } = await time('blocks', async () => {
-    const hint = prevRow ? { block: Number(prevRow.closeBlock), timestamp: Number(prevRow.closeTimestamp) } : undefined
+    const hint = prevRow
+      ? { block: Number(prevRow.closeBlock), timestamp: Number(prevRow.closeTimestamp) }
+      : chain.firstServedBlock
+        ? { block: chain.firstServedBlock, timestamp: await rpc.blockTimestamp(chain.firstServedBlock) }
+        : undefined
     const close = await findBlockAtOrBefore(rpc, closeTimestamp, hint)
     const first = prevRow ? Number(prevRow.closeBlock) + 1 : (await findBlockAtOrBefore(rpc, dayStart - 1, hint)) + 1
     return { closeBlock: close, firstBlock: first }
@@ -497,7 +527,9 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
   const tokens = await time('tokens', () => ensureTokens(rpc, store, chain, poolTokens, closeBlock, context.tokenCache))
   const states = await time('states', () => readStates(context, decoders, [...pools.values()], closeBlock, tokens))
 
-  const { anchors, rejected } = await time('anchors', () => readAnchors(rpc, chain, closeBlock, closeTimestamp))
+  const { anchors, rejected } = await time('anchors', () =>
+    readAnchors(rpc, chain, closeBlock, closeTimestamp, context.mainnet)
+  )
   const edges = buildEdges(pools, states, prevHashes, ingest.bars, tokens)
   const priced = priceGraph(anchors, edges, pricing)
 

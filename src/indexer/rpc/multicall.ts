@@ -1,6 +1,7 @@
-import { type Address, decodeFunctionResult, encodeFunctionData, type Hex, parseAbi } from 'viem'
+import { type Address, decodeFunctionResult, encodeDeployData, encodeFunctionData, type Hex, parseAbi } from 'viem'
 import type { MulticallDeployment } from '../config'
 import { type IndexerRpc, isTransientRpcError, withTransientRetry } from './client'
+import { DEPLOYLESS_CALL_VIA_BYTECODE, MULTICALL3_CREATION_CODE } from './multicall3-bytecode'
 
 export interface Call {
   target: Address
@@ -97,28 +98,37 @@ async function aggregate(
     rpc.metrics.batchedCalls += 1
     return [await rpc.call(calls[0].target, calls[0].data, block)]
   }
+  const aggregate3 = () =>
+    encodeFunctionData({
+      abi: MULTICALL3_ABI,
+      functionName: 'aggregate3',
+      args: [calls.map((call) => ({ target: call.target, allowFailure: true, callData: call.data }))]
+    })
   const data =
     deployment.version === 3
-      ? encodeFunctionData({
-          abi: MULTICALL3_ABI,
-          functionName: 'aggregate3',
-          args: [calls.map((call) => ({ target: call.target, allowFailure: true, callData: call.data }))]
-        })
-      : deployment.version === 2
-        ? encodeFunctionData({
-            abi: MULTICALL2_ABI,
-            functionName: 'tryAggregate',
-            args: [false, calls.map((call) => ({ target: call.target, callData: call.data }))]
+      ? aggregate3()
+      : deployment.version === 0
+        ? encodeDeployData({
+            abi: parseAbi(['constructor(bytes, bytes)']),
+            bytecode: DEPLOYLESS_CALL_VIA_BYTECODE,
+            args: [MULTICALL3_CREATION_CODE, aggregate3()]
           })
-        : encodeFunctionData({
-            abi: MULTICALL1_ABI,
-            functionName: 'aggregate',
-            args: [calls.map((call) => ({ target: call.target, callData: call.data }))]
-          })
+        : deployment.version === 2
+          ? encodeFunctionData({
+              abi: MULTICALL2_ABI,
+              functionName: 'tryAggregate',
+              args: [false, calls.map((call) => ({ target: call.target, callData: call.data }))]
+            })
+          : encodeFunctionData({
+              abi: MULTICALL1_ABI,
+              functionName: 'aggregate',
+              args: [calls.map((call) => ({ target: call.target, callData: call.data }))]
+            })
+  const target = deployment.version === 0 ? null : deployment.address
 
   let raw: Hex | null
   try {
-    raw = await withTransientRetry(rpc.metrics, () => rpc.call(deployment.address, data, block))
+    raw = await withTransientRetry(rpc.metrics, () => rpc.call(target, data, block))
   } catch (error) {
     if (isTransientRpcError(error)) throw error
     raw = null
@@ -135,8 +145,8 @@ async function aggregate(
       return returnData.map((value) => (value !== '0x' ? value : null))
     }
     const decoded = decodeFunctionResult({
-      abi: deployment.version === 3 ? MULTICALL3_ABI : MULTICALL2_ABI,
-      functionName: deployment.version === 3 ? 'aggregate3' : 'tryAggregate',
+      abi: deployment.version === 2 ? MULTICALL2_ABI : MULTICALL3_ABI,
+      functionName: deployment.version === 2 ? 'tryAggregate' : 'aggregate3',
       data: raw
     }) as ReadonlyArray<{ success: boolean; returnData: Hex }>
     return decoded.map((result) => (result.success && result.returnData !== '0x' ? result.returnData : null))

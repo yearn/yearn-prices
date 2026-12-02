@@ -1,12 +1,12 @@
 import 'dotenv/config'
 import { readFileSync } from 'node:fs'
 import { createPool } from '../db'
-import { indexerChain } from './config'
+import { INDEXER_CHAINS, indexerChain } from './config'
 import { IndexerStore } from './db/store'
 import type { PoolRecord, TokenInfo } from './dex/types'
 import { type DayStats, dayStartOf, dayString, processDay } from './ingest/day'
 import { discoverPools } from './ingest/discover'
-import { createIndexerRpc } from './rpc/client'
+import { createIndexerRpc, indexerRpcSource } from './rpc/client'
 
 const LOCAL_DB = 'postgres://postgres:postgres@db.localtest.me:54329/price_service'
 const LOCAL_HOSTS = new Set(['db.localtest.me', 'localhost', '127.0.0.1'])
@@ -18,6 +18,7 @@ Commands:
   run --from D --to D      Process UTC days D..D (inclusive, YYYY-MM-DD) in order; skips completed days
   validate ...             Build the validation report (see src/indexer/validate/report.ts)
   status                   Pool counts, processed days and table sizes
+  chains                   Print every configured chain and source (address, first block, citation) as markdown
 
 Options:
   --chain <id>             Chain id (default 1)
@@ -25,6 +26,8 @@ Options:
                            tokens get a close-state read every day
   --force                  Re-process days that are already complete
   --no-discover            Skip the discovery catch-up before run
+  --allow-shared-rpc       Allow a run longer than --max-shared-rpc-days (default 14) on the live Worker's
+                           RPC_URL_<id>; set INDEXER_RPC_URL_<id> to give the indexer its own endpoint instead
 
 The indexer writes only to the dex schema of INDEXER_DATABASE_URL (default: the local
 docker-compose database). A non-local database is refused unless --allow-remote-db is given.
@@ -64,6 +67,21 @@ export function loadWatchlist(path: string | undefined): string[] {
   return [...new Set([...(parsed.assets ?? []), ...(parsed.targets ?? [])].map((item) => item.token.toLowerCase()))]
 }
 
+/** Markdown table of every configured source, generated from the config so docs cannot drift. */
+export function chainsMarkdown(): string {
+  const lines = ['| Chain | Source | Family | Address | First block | Citation |', '|---:|---|---|---|---:|---|']
+  for (const chain of Object.values(INDEXER_CHAINS)) {
+    for (const source of chain.sources) {
+      const family =
+        source.kind === 'uniswap-v3' && source.v3State === 'globalState' ? 'uniswap-v3 (Algebra)' : source.kind
+      lines.push(
+        `| ${chain.chainId} | ${source.id} | ${family} | \`${source.address}\` | ${source.fromBlock} | ${source.citation ?? 'see docs/indexer/README.md'} |`
+      )
+    }
+  }
+  return lines.join('\n')
+}
+
 function daysBetween(from: string, to: string): string[] {
   const days: string[] = []
   for (let start = dayStartOf(from); start <= dayStartOf(to); start += 86_400) days.push(dayString(start))
@@ -74,6 +92,10 @@ async function main(): Promise<void> {
   const { command, flags } = parseArgs(process.argv.slice(2))
   if (command === 'help' || flags.has('help')) {
     console.log(USAGE)
+    return
+  }
+  if (command === 'chains') {
+    console.log(chainsMarkdown())
     return
   }
   const chainId = Number(flags.get('chain') ?? 1)
@@ -99,7 +121,17 @@ async function main(): Promise<void> {
       const to = flags.get('to')
       if (typeof from !== 'string' || typeof to !== 'string') throw new Error('run needs --from and --to (YYYY-MM-DD)')
       if (!flags.has('no-discover')) await discoverPools(rpc, store, chain, await rpc.blockNumber())
+      // The shared RPC_URL_<id> is the live Worker's endpoint: keep runs on it small unless told otherwise.
+      const sharedLimit = Number(flags.get('max-shared-rpc-days') ?? 14)
+      const runDays = daysBetween(from, to).length
+      if (indexerRpcSource(chainId).shared && runDays > sharedLimit && !flags.has('allow-shared-rpc')) {
+        throw new Error(
+          `run covers ${runDays} days on the shared RPC_URL_${chainId}; set INDEXER_RPC_URL_${chainId} or pass --allow-shared-rpc`
+        )
+      }
       const watchlist = loadWatchlist(flags.get('watchlist') as string | undefined)
+      // Bridged anchors on other chains read mainnet Chainlink at the same close.
+      const mainnet = chainId === 1 ? undefined : createIndexerRpc(1)
       const poolCache = new Map<string, PoolRecord | null>()
       const tokenCache = new Map<string, TokenInfo>()
       const totals: DayStats[] = []
@@ -109,7 +141,7 @@ async function main(): Promise<void> {
           console.log(`${day}: already complete, skipping`)
           continue
         }
-        totals.push(await processDay({ rpc, store, chain, watchlist, poolCache, tokenCache }, day))
+        totals.push(await processDay({ rpc, store, chain, watchlist, poolCache, tokenCache, mainnet }, day))
       }
       console.log(`processed ${totals.length} days`)
     } else {

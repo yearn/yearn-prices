@@ -1,5 +1,6 @@
 import type { DexKind, DexSource, IndexerChainConfig } from '../config'
 import { balancerDecoder } from './balancer-v2'
+import { balancerV3Decoder } from './balancer-v3'
 import { curve } from './curve'
 import type { DexDecoder } from './types'
 import { uniswapV2 } from './uniswap-v2'
@@ -17,6 +18,8 @@ export function decoderFor(source: DexSource, chain: Pick<IndexerChainConfig, 'w
       return curve
     case 'balancer-v2':
       return balancerDecoder(source.address)
+    case 'balancer-v3':
+      return balancerV3Decoder(source.address)
     case 'uniswap-v4':
       return uniswapV4Decoder(source, chain.wrappedNative)
   }
