@@ -43,6 +43,13 @@
       "when": 1796156894667,
       "tag": "0005_dex_indexer",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796165980189,
+      "tag": "0006_dex_compact_storage",
+      "breakpoints": true
     }
   ]
 }

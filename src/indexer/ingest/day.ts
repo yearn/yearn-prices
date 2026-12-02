@@ -9,13 +9,13 @@ import {
   type PricingOptions,
   type TradeFilterOptions
 } from '../config'
-import type { BarRow, DailyPriceRow, IndexerStore, PoolStateRow } from '../db/store'
+import { type BarRow, type DailyPriceRow, epochDay, type IndexerStore, type PoolDayRow } from '../db/store'
 import type { CurveMeta } from '../dex/curve'
 import { decodersForChain } from '../dex/index'
 import { type DexDecoder, type PoolRecord, type PoolState, type TokenInfo, type Trade, toUnits } from '../dex/types'
 import { readAnchors } from '../pricing/anchors'
 import { type PairEdge, priceGraph } from '../pricing/graph'
-import { filterTrades, type PairTrade } from '../pricing/quality'
+import { factorsArray, filterTrades, type PairTrade } from '../pricing/quality'
 import { findBlockAtOrBefore } from '../rpc/blocks'
 import type { IndexerRpc } from '../rpc/client'
 import { fetchLogsAdaptive } from '../rpc/logs'
@@ -64,8 +64,6 @@ export function dayString(dayStart: number): string {
 export function dayStartOf(day: string): number {
   return Date.parse(`${day}T00:00:00Z`) / 1000
 }
-
-const iso = (seconds: number) => new Date(seconds * 1000).toISOString()
 
 /** Orients a trade to the stored pair (token < quote by address). */
 export function orientTrade(
@@ -180,14 +178,14 @@ async function ingestTrades(
   // 7-day median reference per pair from stored daily VWAPs.
   const history = await store.pairMedianVwaps(
     chain.chainId,
-    iso(dayStart - 7 * DAY),
-    iso(dayStart),
+    dayStart - 7 * DAY,
+    dayStart,
     [...groups.values()].map((group) => group.poolId)
   )
   const historyByPair = new Map<string, number>()
   for (const row of history) {
     const value = Number(row.median)
-    if (value > 0) historyByPair.set(`${row.pool_id}|${row.token}|${row.quote}`, value)
+    if (value > 0) historyByPair.set(`${row.poolId}|${row.token}|${row.quote}`, value)
   }
 
   const filters = context.filters ?? DEFAULT_TRADE_FILTERS
@@ -215,17 +213,15 @@ async function ingestTrades(
         null
       )
       bars.push({
-        chainId: chain.chainId,
         poolId: group.poolId,
-        hour: iso(hour),
+        hour,
         token: group.token,
         quote: group.quote,
         volumeToken: entry.kept.reduce((sum, trade) => sum + trade.baseAmount, 0),
         volumeQuote: entry.kept.reduce((sum, trade) => sum + trade.quoteAmount, 0),
         tradeCount: entry.kept.length,
         droppedCount: entry.all - entry.kept.length,
-        lastPrice: last?.price ?? null,
-        lastTradeBlock: last?.block ?? null
+        lastPrice: last?.price ?? null
       })
     }
   }
@@ -278,6 +274,26 @@ async function readStates(
     const state = states.get(plan.pool.poolId) as PoolState
     state.spot.push(...(plan.decoder.decodeQuotes?.(plan.pool, state, slice, tokens) ?? []))
   }
+
+  const phase3 = plans
+    .filter((plan) => plan.decoder.depthCalls && states.has(plan.pool.poolId))
+    .map((plan) => ({
+      ...plan,
+      calls: plan.decoder.depthCalls?.(plan.pool, states.get(plan.pool.poolId) as PoolState) ?? []
+    }))
+    .filter((plan) => plan.calls.length > 0)
+  const depthResults = await multicall(
+    context.rpc,
+    context.chain.multicall,
+    phase3.flatMap((plan) => plan.calls),
+    block
+  )
+  offset = 0
+  for (const plan of phase3) {
+    const slice = depthResults.slice(offset, offset + plan.calls.length)
+    offset += plan.calls.length
+    plan.decoder.decodeDepth?.(plan.pool, states.get(plan.pool.poolId) as PoolState, slice)
+  }
   return states
 }
 
@@ -308,7 +324,7 @@ function balanceUnits(
 export function buildEdges(
   pools: Map<string, PoolRecord>,
   states: Map<string, PoolState>,
-  prevHashes: Map<string, string>,
+  prevHashes: Map<string, bigint>,
   bars: BarRow[],
   tokens: Map<string, TokenInfo>
 ): PairEdge[] {
@@ -411,8 +427,9 @@ export function poolDepthUsd(
   return smallest === null ? null : smallest * pool.tokens.length
 }
 
-export function fingerprintHash(state: PoolState): string {
-  return createHash('sha1').update(state.fingerprint).digest('hex').slice(0, 16)
+/** 60-bit hash of the raw state (fits a signed bigint column). */
+export function fingerprintHash(state: PoolState): bigint {
+  return BigInt(`0x${createHash('sha1').update(state.fingerprint).digest('hex').slice(0, 15)}`)
 }
 
 /**
@@ -447,9 +464,8 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
     return { closeBlock: close, firstBlock: first }
   })
 
-  const prevPricesRows = await store.dailyPrices(chain.chainId, prevDay)
-  const prevPrices = new Map(prevPricesRows.map((row) => [row.token, row.price]))
-  const prevStates = await store.poolStateSummaries(chain.chainId, prevDay)
+  const prevPrices = await store.dailyPrices(chain.chainId, prevDay)
+  const prevStates = await store.poolDaySummaries(chain.chainId, prevDay)
   const prevTvl = new Map(
     prevStates.filter((row) => row.liquidityUsd).map((row) => [row.poolId, row.liquidityUsd as number])
   )
@@ -459,12 +475,12 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
   const ingest = await time('trades', () =>
     ingestTrades(context, decoders, firstBlock, closeBlock, dayStart, prevPrices, prevTvl, prevStats.logSpan ?? 500)
   )
-  await time('writeBars', () => store.replaceBars(chain.chainId, iso(dayStart), iso(dayStart + DAY), ingest.bars))
-
-  // Active set: traded in the lookback window, watchlist pools, and yesterday's pools above the floor.
-  const activeIds = new Set(
-    await store.activePoolIds(chain.chainId, iso(dayStart - (ACTIVE_POOL_LOOKBACK_DAYS - 1) * DAY), iso(dayStart + DAY))
-  )
+  // Active set: traded today, tracked pools traded in the lookback window, watchlist pools,
+  // and yesterday's pools above the floor.
+  const activeIds = new Set([
+    ...ingest.bars.map((bar) => bar.poolId),
+    ...(await store.activePoolIds(chain.chainId, dayStart - (ACTIVE_POOL_LOOKBACK_DAYS - 1) * DAY, dayStart))
+  ])
   for (const row of prevStates) if ((row.liquidityUsd ?? 0) >= pricing.liquidityFloorUsd) activeIds.add(row.poolId)
   const watchPools = await store.poolsWithTokens(chain.chainId, context.watchlist)
   const pools = new Map<string, PoolRecord>()
@@ -485,20 +501,30 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
   const edges = buildEdges(pools, states, prevHashes, ingest.bars, tokens)
   const priced = priceGraph(anchors, edges, pricing)
 
-  const stateRows: PoolStateRow[] = []
+  // A pool is stored from the first day it holds the floor; junk pools never are.
+  const epoch = epochDay(day)
+  const tracked = new Set<string>()
+  const newlyTracked: string[] = []
+  const stateRows: PoolDayRow[] = []
   for (const [poolId, state] of states) {
     const pool = pools.get(poolId) as PoolRecord
+    const liquidityUsd = poolDepthUsd(pool, state, tokens, priced, pricing.minPropagationConfidence)
+    const wasTracked = pool.trackedFromDay !== null && pool.trackedFromDay !== undefined && pool.trackedFromDay <= epoch
+    if (!wasTracked && (liquidityUsd ?? 0) < pricing.liquidityFloorUsd) continue
+    if (!wasTracked) newlyTracked.push(poolId)
+    tracked.add(poolId)
+    const stateHash = fingerprintHash(state)
     stateRows.push({
-      chainId: chain.chainId,
       poolId,
-      day,
       block: closeBlock,
       balances: pool.tokens.map((token) => balanceUnits(pool, state, token, tokens) ?? 0),
       spot: state.spot,
-      liquidityUsd: poolDepthUsd(pool, state, tokens, priced, pricing.minPropagationConfidence),
-      stateHash: fingerprintHash(state)
+      liquidityUsd,
+      stateHash,
+      changed: prevHashes.get(poolId) !== stateHash
     })
   }
+  const trackedBars = ingest.bars.filter((bar) => tracked.has(bar.poolId))
 
   const volumeUsd = new Map<string, number>()
   for (const bar of ingest.bars) {
@@ -510,28 +536,23 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
   }
 
   const priceRows: DailyPriceRow[] = [...priced.values()].map((price) => ({
-    chainId: chain.chainId,
     token: price.token,
-    day,
-    timestamp: closeTimestamp,
-    block: closeBlock,
     price: price.price,
     confidence: price.confidence,
     liquidityUsd: price.liquidityUsd || null,
     volumeUsd: volumeUsd.get(price.token) ?? 0,
     method: price.method,
     hops: price.hops,
-    sourcePools: price.sourcePools.slice(0, 16),
+    sourcePools: price.sourcePools.filter((pool) => !pool.startsWith('chainlink:')).slice(0, 8),
     dexPrice: price.dexPrice ?? null,
-    details: {
-      candidates: price.candidates,
-      kept: price.keptCandidates,
-      ...(price.factors ? { factors: price.factors } : {}),
-      ...(price.dexConfidence !== undefined ? { dexConfidence: price.dexConfidence } : {})
-    }
+    candidates: price.candidates,
+    keptCandidates: price.keptCandidates,
+    factors: price.factors ? factorsArray(price.factors) : null
   }))
   await time('writeState', async () => {
-    await store.replacePoolStates(chain.chainId, day, stateRows)
+    await store.markTracked(chain.chainId, newlyTracked, day)
+    await store.replaceBars(chain.chainId, dayStart, trackedBars)
+    await store.replacePoolDays(chain.chainId, day, stateRows)
     await store.replaceDailyPrices(chain.chainId, day, priceRows)
   })
 
@@ -544,6 +565,9 @@ export async function processDay(context: DayContext, day: string): Promise<DayS
     dropped: ingest.dropped,
     activePools: pools.size,
     statesRead: states.size,
+    trackedPools: tracked.size,
+    newlyTracked: newlyTracked.length,
+    storedBars: trackedBars.length,
     anchors: anchors.length,
     rejectedAnchors: rejected,
     pricedTokens: priceRows.length,

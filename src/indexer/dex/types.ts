@@ -4,6 +4,8 @@ import type { IndexerRpc, RawLog } from '../rpc/client'
 import type { Call } from '../rpc/multicall'
 
 export interface PoolRecord {
+  /** Database id, when loaded from the store. */
+  id?: number
   chainId: number
   /** Lowercase pool address, or the Balancer v2 pool id. */
   poolId: string
@@ -15,6 +17,8 @@ export interface PoolRecord {
   feePpm: number | null
   createdBlock: number | null
   meta: Record<string, unknown>
+  /** Epoch day the pool first held the liquidity floor (null: never, or not loaded). */
+  trackedFromDay?: number | null
 }
 
 export interface TokenInfo {
@@ -50,6 +54,11 @@ export interface PoolState {
   fingerprint: string
   /** Pool fee as a fraction, when the pool reports it (Curve). */
   fee?: number | null
+  /** Concentrated liquidity: current tick and active liquidity, for phase-2 depth reads. */
+  tick?: number
+  liquidity?: bigint
+  /** Initialized ticks within the depth band, found in phase 2. */
+  bandTicks?: number[]
 }
 
 export interface DiscoveryContext {
@@ -79,6 +88,9 @@ export interface DexDecoder {
   decodeState(pool: PoolRecord, results: Array<Hex | null>, tokens: Map<string, TokenInfo>): PoolState | null
   /** Optional phase 2 reads that need phase 1 balances (Curve get_dy). */
   quoteCalls?(pool: PoolRecord, state: PoolState): Call[]
+  /** Optional phase 3 reads that need phase 2 results (Uniswap v4 tick liquidity); they update the state in place. */
+  depthCalls?(pool: PoolRecord, state: PoolState): Call[]
+  decodeDepth?(pool: PoolRecord, state: PoolState, results: Array<Hex | null>): void
   decodeQuotes?(
     pool: PoolRecord,
     state: PoolState,
