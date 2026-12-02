@@ -56,6 +56,14 @@ export function isTransientRpcError(error: unknown): boolean {
   )
 }
 
+/**
+ * Request timeouts. Retried for single-answer requests (block headers, calls);
+ * eth_getLogs instead splits the range, since a big range is the usual cause.
+ */
+export function isTimeoutError(error: unknown): boolean {
+  return /took too long|timed out|TimeoutError|ETIMEDOUT/i.test(messageOf(error))
+}
+
 /** Execution reverts are answers, not failures. */
 export function isRevert(error: unknown): boolean {
   return /revert|execution reverted|invalid opcode|out of gas|returned no data|ContractFunctionExecutionError|CallExecutionError/i.test(
@@ -89,7 +97,7 @@ export async function withTransientRetry<T>(metrics: RpcMetrics, run: () => Prom
     try {
       return await run()
     } catch (error) {
-      if (!isTransientRpcError(error) || attempt >= MAX_TRANSIENT_ATTEMPTS) throw error
+      if (!(isTransientRpcError(error) || isTimeoutError(error)) || attempt >= MAX_TRANSIENT_ATTEMPTS) throw error
       metrics.retries += 1
       logBackoff('transient error', delay, error)
       await sleep(delay)
