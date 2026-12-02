@@ -1,0 +1,367 @@
+{
+  "window": {
+    "from": "2026-11-25",
+    "to": "2026-11-30",
+    "days": 6
+  },
+  "generatedAt": "2026-12-02T01:25:20.127Z",
+  "targetsSnapshotAt": "2026-12-01T20:24:37.817Z",
+  "defillama": {
+    "batchRequests": 2,
+    "failedBatches": 0
+  },
+  "majors": [
+    {
+      "symbol": "WBTC",
+      "token": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+      "anchored": true,
+      "covered": 6,
+      "vsLlama": {
+        "n": 6,
+        "median": 0.0023242955034498136,
+        "p90": 0.0032491069376842097,
+        "max": 0.0032491069376842097,
+        "within1": 6,
+        "within5": 6
+      },
+      "vsChainlink": {
+        "n": 6,
+        "median": 0.0010757348196956396,
+        "p90": 0.0019222248385679652,
+        "max": 0.0019222248385679652,
+        "within1": 6,
+        "within5": 6
+      }
+    },
+    {
+      "symbol": "WETH",
+      "token": "0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590",
+      "anchored": true,
+      "covered": 6,
+      "vsLlama": {
+        "n": 6,
+        "median": 0.0012248088166711968,
+        "p90": 0.003291644980657704,
+        "max": 0.003291644980657704,
+        "within1": 6,
+        "within5": 6
+      },
+      "vsChainlink": {
+        "n": 6,
+        "median": 0.001141714593376253,
+        "p90": 0.0015926782911117598,
+        "max": 0.0015926782911117598,
+        "within1": 6,
+        "within5": 6
+      }
+    },
+    {
+      "symbol": "USDC.e",
+      "token": "0x549943e04f40284185054145c6e4e9568c1d3241",
+      "anchored": true,
+      "covered": 6,
+      "vsLlama": {
+        "n": 6,
+        "median": 0.0004715538264437047,
+        "p90": 0.0011398903203527766,
+        "max": 0.0011398903203527766,
+        "within1": 6,
+        "within5": 6
+      },
+      "vsChainlink": {
+        "n": 6,
+        "median": 0.0003677743358770913,
+        "p90": 0.0008834644233380873,
+        "max": 0.0008834644233380873,
+        "within1": 6,
+        "within5": 6
+      }
+    },
+    {
+      "symbol": "USD₮0",
+      "token": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
+      "anchored": true,
+      "covered": 6,
+      "vsLlama": {
+        "n": 6,
+        "median": 0.0016207959510005088,
+        "p90": 0.00420921523229556,
+        "max": 0.00420921523229556,
+        "within1": 6,
+        "within5": 6
+      },
+      "vsChainlink": {
+        "n": 6,
+        "median": 0.0014740793333372637,
+        "p90": 0.0038827219401933455,
+        "max": 0.0038827219401933455,
+        "within1": 6,
+        "within5": 6
+      }
+    }
+  ],
+  "broad": {
+    "tokens": 6,
+    "byConfidence": {
+      ">= 0.8": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "0.5 - 0.8": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "0.3 - 0.5": {
+        "n": 9,
+        "median": 0.002294721604794825,
+        "p90": 0.006714657732495244,
+        "max": 0.006714657732495244,
+        "within1": 9,
+        "within5": 9
+      },
+      "< 0.3": {
+        "n": 21,
+        "median": 0.0020328688057568156,
+        "p90": 0.013052730918527211,
+        "max": 0.015253726265245238,
+        "within1": 17,
+        "within5": 21
+      }
+    },
+    "worst": [
+      {
+        "token": "0xa1b644aec990ad6023811ced36e6a2d6d128c7c9",
+        "day": "2026-11-26",
+        "error": -0.015253726265245238,
+        "confidence": 0.188,
+        "liquidity": 42353.52
+      },
+      {
+        "token": "0xec901da9c68e90798bbbb74c11406a32a70652c3",
+        "day": "2026-11-30",
+        "error": 0.013175583477221808,
+        "confidence": 0.0958,
+        "liquidity": 47444.582
+      },
+      {
+        "token": "0xa1b644aec990ad6023811ced36e6a2d6d128c7c9",
+        "day": "2026-11-25",
+        "error": -0.013052730918527211,
+        "confidence": 0.1365,
+        "liquidity": 43114.273
+      },
+      {
+        "token": "0xa1b644aec990ad6023811ced36e6a2d6d128c7c9",
+        "day": "2026-11-30",
+        "error": -0.012936212593464003,
+        "confidence": 0.199,
+        "liquidity": 43719.156
+      },
+      {
+        "token": "0xec901da9c68e90798bbbb74c11406a32a70652c3",
+        "day": "2026-11-26",
+        "error": -0.008405030980553008,
+        "confidence": 0.1635,
+        "liquidity": 48069.676
+      },
+      {
+        "token": "0xec901da9c68e90798bbbb74c11406a32a70652c3",
+        "day": "2026-11-29",
+        "error": -0.00831684914597719,
+        "confidence": 0.0955,
+        "liquidity": 47025.49
+      },
+      {
+        "token": "0xc0d1ac00a30fa4e30e44afc7313d6312c87e21df",
+        "day": "2026-11-28",
+        "error": -0.006714657732495244,
+        "confidence": 0.4633,
+        "liquidity": 369679.53
+      },
+      {
+        "token": "0xc0d1ac00a30fa4e30e44afc7313d6312c87e21df",
+        "day": "2026-11-27",
+        "error": -0.006401061215016157,
+        "confidence": 0.4664,
+        "liquidity": 370374.3
+      },
+      {
+        "token": "0xa1b644aec990ad6023811ced36e6a2d6d128c7c9",
+        "day": "2026-11-28",
+        "error": -0.006070664147192595,
+        "confidence": 0.1025,
+        "liquidity": 42303.652
+      },
+      {
+        "token": "0xa1b644aec990ad6023811ced36e6a2d6d128c7c9",
+        "day": "2026-11-27",
+        "error": -0.005440997553181948,
+        "confidence": 0.1802,
+        "liquidity": 41954.86
+      },
+      {
+        "token": "0xec901da9c68e90798bbbb74c11406a32a70652c3",
+        "day": "2026-11-25",
+        "error": 0.0048947543220130285,
+        "confidence": 0.0963,
+        "liquidity": 48207.176
+      },
+      {
+        "token": "0xc0d1ac00a30fa4e30e44afc7313d6312c87e21df",
+        "day": "2026-11-29",
+        "error": -0.004871386187617399,
+        "confidence": 0.464,
+        "liquidity": 370635.97
+      },
+      {
+        "token": "0xc0d1ac00a30fa4e30e44afc7313d6312c87e21df",
+        "day": "2026-11-30",
+        "error": 0.003080139662017256,
+        "confidence": 0.4614,
+        "liquidity": 371033.12
+      },
+      {
+        "token": "0xc0d1ac00a30fa4e30e44afc7313d6312c87e21df",
+        "day": "2026-11-25",
+        "error": 0.002294721604794825,
+        "confidence": 0.4541,
+        "liquidity": 370501.47
+      },
+      {
+        "token": "0x6fc6545d5cde268d5c7f1e476d444f39c995120d",
+        "day": "2026-11-29",
+        "error": -0.002076789338333551,
+        "confidence": 0.199,
+        "liquidity": 95187.77
+      },
+      {
+        "token": "0xfcbd14dc51f0a4d49d5e53c2e0950e0bc26d0dce",
+        "day": "2026-11-28",
+        "error": -0.0020691121957943093,
+        "confidence": 0.394,
+        "liquidity": 160573.45
+      },
+      {
+        "token": "0xa1b644aec990ad6023811ced36e6a2d6d128c7c9",
+        "day": "2026-11-29",
+        "error": -0.0020328688057568156,
+        "confidence": 0.1611,
+        "liquidity": 43873.535
+      },
+      {
+        "token": "0xec901da9c68e90798bbbb74c11406a32a70652c3",
+        "day": "2026-11-28",
+        "error": 0.002019525761588037,
+        "confidence": 0.0954,
+        "liquidity": 46910.234
+      },
+      {
+        "token": "0xfcbd14dc51f0a4d49d5e53c2e0950e0bc26d0dce",
+        "day": "2026-11-26",
+        "error": -0.0016971022051759377,
+        "confidence": 0.2678,
+        "liquidity": 106462.08
+      },
+      {
+        "token": "0xec901da9c68e90798bbbb74c11406a32a70652c3",
+        "day": "2026-11-27",
+        "error": -0.0010523479926056734,
+        "confidence": 0.1627,
+        "liquidity": 47281.855
+      },
+      {
+        "token": "0x6fc6545d5cde268d5c7f1e476d444f39c995120d",
+        "day": "2026-11-26",
+        "error": 0.0010026559139075797,
+        "confidence": 0.2001,
+        "liquidity": 97111.75
+      },
+      {
+        "token": "0xc0d1ac00a30fa4e30e44afc7313d6312c87e21df",
+        "day": "2026-11-26",
+        "error": -0.0009891381402775679,
+        "confidence": 0.4637,
+        "liquidity": 370926
+      },
+      {
+        "token": "0xfcbd14dc51f0a4d49d5e53c2e0950e0bc26d0dce",
+        "day": "2026-11-27",
+        "error": -0.0008780607452273381,
+        "confidence": 0.2683,
+        "liquidity": 107284.61
+      },
+      {
+        "token": "0xfcbd14dc51f0a4d49d5e53c2e0950e0bc26d0dce",
+        "day": "2026-11-30",
+        "error": 0.0008005647037223618,
+        "confidence": 0.383,
+        "liquidity": 142819.98
+      },
+      {
+        "token": "0x6fc6545d5cde268d5c7f1e476d444f39c995120d",
+        "day": "2026-11-25",
+        "error": -0.0006557120479574463,
+        "confidence": 0.2611,
+        "liquidity": 97310.62
+      }
+    ],
+    "grossDisagreements": []
+  },
+  "assets": [],
+  "targets": {
+    "inWindow": 0,
+    "priced": 0,
+    "confident": 0
+  },
+  "queue": {
+    "rows": 46,
+    "priced": 10,
+    "byBucket": {
+      ">= 0.8": 6,
+      "0.5 - 0.8": 0,
+      "0.3 - 0.5": 1,
+      "< 0.3": 3
+    },
+    "tokens": 9,
+    "pricedTokens": 2,
+    "tokensInAnyPool": 7,
+    "rowsInAnyPool": 36
+  },
+  "cost": {
+    "rpcTotal": 85,
+    "rpcByMethod": {
+      "eth_call": 24,
+      "eth_getLogs": 31,
+      "eth_blockNumber": 6,
+      "eth_getBlockByNumber": 24
+    },
+    "batchedCalls": 3961,
+    "logs": 120084,
+    "wallMs": 65811,
+    "perDay": 14.166666666666666,
+    "sizes": {
+      "pool_days": 14770176,
+      "pool_states": 16154624,
+      "checkpoints": 73728,
+      "daily_prices": 15302656,
+      "days": 548864,
+      "hourly_bars": 113639424,
+      "pools": 2725060608,
+      "tokens": 1285267456
+    },
+    "counts": {
+      "hourlyBars": 1657,
+      "poolDays": 97,
+      "poolStates": 89,
+      "dailyPrices": 57
+    }
+  }
+}

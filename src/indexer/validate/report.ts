@@ -150,7 +150,7 @@ export async function runValidation(
   // 1. Majors and the deepest non-anchor tokens against DeFiLlama (and Chainlink for anchors).
   const liquidityByToken = new Map<string, number[]>()
   for (const row of prices) {
-    if (row.method === 'chainlink') continue
+    if (row.method === 'chainlink' || row.method === 'bridged') continue
     const list = liquidityByToken.get(row.token) ?? []
     list.push(row.liquidityUsd ?? 0)
     liquidityByToken.set(row.token, list)
@@ -172,13 +172,29 @@ export async function runValidation(
   )
 
   const llamaRequests: Array<{ token: string; timestamp: number }> = []
-  for (const token of new Set([...Object.values(MAJORS), ...topTokens])) {
+  // Majors: the fixed list on mainnet; elsewhere every anchor (native or bridged feed) the chain priced.
+  const majorList: Array<[string, string]> =
+    chainId === 1
+      ? Object.entries(MAJORS)
+      : [
+          ...new Set(
+            prices.filter((row) => row.method === 'chainlink' || row.method === 'bridged').map((row) => row.token)
+          )
+        ].map((token) => [token.slice(0, 10), token])
+  if (chainId !== 1) {
+    const symbols = await store.tokens(
+      chainId,
+      majorList.map(([, token]) => token)
+    )
+    for (const entry of majorList) entry[0] = symbols.get(entry[1])?.symbol ?? entry[0]
+  }
+  for (const token of new Set([...majorList.map(([, token]) => token), ...topTokens])) {
     for (const timestamp of dayTimestamps) llamaRequests.push({ token, timestamp })
   }
   for (const target of targetsInWindow) llamaRequests.push({ token: target.token, timestamp: target.eodTimestamp })
   const llama = await fetchDefiLlamaCloses(chainId, llamaRequests, cachePath)
 
-  const majors = Object.entries(MAJORS).map(([symbol, token]) => {
+  const majors = majorList.map(([symbol, token]) => {
     const vsLlama: number[] = []
     const vsChainlink: number[] = []
     let anchored = false
@@ -187,7 +203,7 @@ export async function runValidation(
       const row = byKey.get(`${token}:${timestamp}`)
       const reference = llama.cache[`${token}:${timestamp}`]
       if (!row) continue
-      const isAnchor = row.method === 'chainlink'
+      const isAnchor = row.method === 'chainlink' || row.method === 'bridged'
       anchored ||= isAnchor
       const dex = isAnchor ? row.dexPrice : row.price
       if (dex === null || dex === undefined) continue
@@ -268,9 +284,16 @@ export async function runValidation(
     rowsInAnyPool: number
   } | null = null
   if (flags.get('queue')) {
-    const rows = (
-      JSON.parse(readFileSync(flags.get('queue') as string, 'utf8')) as Array<[string, number, string | null]>
-    ).filter(([, timestamp]) => timestamp >= windowStart && timestamp < windowEnd)
+    // Either the chain-1 export ([token, ts, outcome][]) or the all-chain snapshot ({ rows: [chain, token, ts, outcome][] }).
+    const parsed = JSON.parse(readFileSync(flags.get('queue') as string, 'utf8')) as
+      | Array<[string, number, string | null]>
+      | { rows: Array<[number, string, number, string | null]> }
+    const allRows: Array<[string, number, string | null]> = Array.isArray(parsed)
+      ? chainId === 1
+        ? parsed
+        : []
+      : parsed.rows.filter(([chain]) => chain === chainId).map(([, token, ts, outcome]) => [token, ts, outcome])
+    const rows = allRows.filter(([, timestamp]) => timestamp >= windowStart && timestamp < windowEnd)
     const byBucket: Record<string, number> = Object.fromEntries(CONFIDENCE_BUCKETS.map(([label]) => [label, 0]))
     let priced = 0
     const pricedTokens = new Set<string>()
