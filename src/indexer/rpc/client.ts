@@ -49,9 +49,13 @@ function messageOf(error: unknown): string {
   return parts.join(' ')
 }
 
-/** Rate limits, endpoint cooldowns and gateway failures: wait and retry the same request. */
+/**
+ * Rate limits, endpoint cooldowns, gateway failures and empty (null) JSON-RPC
+ * bodies, which viem reports as "Cannot destructure property 'error'": wait
+ * and retry the same request.
+ */
 export function isTransientRpcError(error: unknown): boolean {
-  return /too many requests|rate.?limit|cooling down|quota|\b429\b|\b502\b|\b503\b|\b504\b|ECONNRESET|socket|fetch failed/i.test(
+  return /too many requests|rate.?limit|cooling down|quota|\b429\b|\b502\b|\b503\b|\b504\b|ECONNRESET|socket|fetch failed|Cannot destructure property 'error'/i.test(
     messageOf(error)
   )
 }

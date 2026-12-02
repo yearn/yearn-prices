@@ -2,7 +2,7 @@ import { decodeFunctionData, encodeAbiParameters, type Hex, parseAbi } from 'vie
 import { describe, expect, it } from 'vitest'
 import type { MulticallDeployment } from '../../src/indexer/config'
 import { findBlockAtOrBefore } from '../../src/indexer/rpc/blocks'
-import type { RawLog } from '../../src/indexer/rpc/client'
+import { isTimeoutError, isTransientRpcError, type RawLog } from '../../src/indexer/rpc/client'
 import { fetchLogsAdaptive } from '../../src/indexer/rpc/logs'
 import { multicall, multicallForBlock } from '../../src/indexer/rpc/multicall'
 import { fakeRpc } from './fake-rpc'
@@ -195,5 +195,17 @@ describe('indexerRpcSource', () => {
       shared: false,
       env: { RPC_URL_8453: 'https://own' }
     })
+  })
+})
+
+describe('RPC error classes', () => {
+  it('retries provider glitches and timeouts, not reverts', () => {
+    expect(isTransientRpcError(new Error("Cannot destructure property 'error' from null or undefined value"))).toBe(
+      true
+    )
+    expect(isTransientRpcError(new Error('HTTP 429 Too Many Requests'))).toBe(true)
+    expect(isTransientRpcError(new Error('execution reverted'))).toBe(false)
+    expect(isTimeoutError(new Error('The request took too long to respond.'))).toBe(true)
+    expect(isTransientRpcError(new Error('The request took too long to respond.'))).toBe(false)
   })
 })
