@@ -130,6 +130,9 @@ const M = {
   WBTC: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
 } as const satisfies Record<string, Address>
 
+/** 2023-07-06 00:00 UTC: Multichain's bridge was drained; its bridged tokens no longer track mainnet. */
+const MULTICHAIN_FAILED = Date.UTC(2023, 6, 6) / 1000
+
 export const OTHER_CHAINS: Record<number, IndexerChainConfig> = {
   10: chain(
     10,
@@ -340,14 +343,15 @@ export const OTHER_CHAINS: Record<number, IndexerChainConfig> = {
     ],
     {
       multicall3Block: 33_001_987,
-      // No Chainlink feed list for Fantom in the service: the Multichain-bridged majors carry mainnet prices.
-      // They depegged when Multichain failed in July 2023; the DEX corroboration factor is the only guard.
+      // No Chainlink feed list for Fantom in the service: the Multichain-bridged majors carry mainnet prices
+      // until Multichain's bridge was drained on 2023-07-06; after that they depegged from their mainnet
+      // counterparts and stop being anchors (MULTICHAIN_FAILED).
       bridged: [
-        { token: '0x04068da6c83afcfa0e13ba15a6696662335d5b75', mainnetToken: M.USDC },
-        { token: '0x049d68029688eabf473097a2fc38ef61633a3c7a', mainnetToken: M.USDT },
-        { token: '0x8d11ec38a3eb5e956b052f67da8bdc9bef8abf3e', mainnetToken: M.DAI },
-        { token: '0x74b23882a30290451a17c44f4f05243b6b58c76d', mainnetToken: M.WETH },
-        { token: '0x321162cd933e2be498cd2267a90534a804051b11', mainnetToken: M.WBTC }
+        { token: '0x04068da6c83afcfa0e13ba15a6696662335d5b75', mainnetToken: M.USDC, until: MULTICHAIN_FAILED },
+        { token: '0x049d68029688eabf473097a2fc38ef61633a3c7a', mainnetToken: M.USDT, until: MULTICHAIN_FAILED },
+        { token: '0x8d11ec38a3eb5e956b052f67da8bdc9bef8abf3e', mainnetToken: M.DAI, until: MULTICHAIN_FAILED },
+        { token: '0x74b23882a30290451a17c44f4f05243b6b58c76d', mainnetToken: M.WETH, until: MULTICHAIN_FAILED },
+        { token: '0x321162cd933e2be498cd2267a90534a804051b11', mainnetToken: M.WBTC, until: MULTICHAIN_FAILED }
       ]
     }
   ),

@@ -51,8 +51,10 @@ export interface IndexerChainConfig {
   /**
    * Canonical bridged tokens priced from the mainnet Chainlink feed of their
    * mainnet counterpart when no native feed answers (lower confidence).
+   * `until` (unix seconds) ends the anchor when the bridge failed and the token
+   * stopped tracking its mainnet counterpart.
    */
-  bridged?: Array<{ token: Address; mainnetToken: Address }>
+  bridged?: Array<{ token: Address; mainnetToken: Address; until?: number }>
   /** Register v2/v3 pools from swap logs when the RPC lacks the factories' creation logs. */
   lazyDiscovery?: boolean
   /** First block the RPC serves state for (pre-Bedrock Optimism, pre-Nitro Arbitrum are not served). */

@@ -78,9 +78,14 @@ export async function readAnchors(
   })
   // Bridged anchors: canonical bridged tokens without a usable native feed take the mainnet Chainlink
   // price at the same close, at lower confidence (a bridge can depeg; see docs/indexer/README.md).
-  const missing = (chain.bridged ?? []).filter(
-    (entry) => !anchors.some((anchor) => anchor.token === entry.token.toLowerCase())
-  )
+  const missing = (chain.bridged ?? []).filter((entry) => {
+    if (anchors.some((anchor) => anchor.token === entry.token.toLowerCase())) return false
+    if (entry.until !== undefined && closeTimestamp >= entry.until) {
+      rejected.push({ token: entry.token.toLowerCase(), reason: 'bridge failed; no longer an anchor' })
+      return false
+    }
+    return true
+  })
   if (missing.length && mainnet && chain.chainId !== 1) {
     const prices = await mainnetCloses(mainnet, closeTimestamp)
     for (const entry of missing) {
