@@ -1,4 +1,4 @@
-# DEX price indexer (milestone 1)
+# DEX price indexer
 
 An offline Bun job that prices tokens from on-chain DEX activity: daily closes at
 23:59:59 UTC with a confidence score, liquidity and volume. It runs as a script,
@@ -8,9 +8,10 @@ service is involved.
 
 Milestone 1 covers Ethereum mainnet: Uniswap v2, SushiSwap, Uniswap v3, Curve
 (main registry, metapool factory, factory v2, crypto factory, stableswap-ng,
-tricrypto-ng, twocrypto-ng) and Balancer v2.
+tricrypto-ng, twocrypto-ng) and Balancer v2. Milestone 2 adds Uniswap v4 and a
+compact storage layout ([milestone 2 results](milestone-2.md)).
 
-The validation results are in [validation.md](validation.md).
+The milestone 1 validation results are in [validation.md](validation.md).
 
 ## Running it
 
@@ -62,6 +63,13 @@ per UTC day D:                    ▼
   another Curve pool's LP token gets `basePool` and `underlying` in `meta`, so
   `TokenExchangeUnderlying` and `get_dy_underlying` price the meta coin directly
   against the base pool's coins.
+- Uniswap v4: `Initialize` events from the PoolManager singleton; pools are
+  keyed by their 32-byte id. Native ETH (currency `0x0`) is stored as WETH, so
+  an ETH/WETH pool collapses to one token and is never priced. The hook address
+  is kept in `meta`; a hook with the `beforeSwapReturnsDelta` or
+  `afterSwapReturnsDelta` permission bit can replace the pool's curve, so such
+  pools are recorded but their trades and spot are not price evidence.
+  Dynamic-fee pools (fee `0x800000`) are used normally.
 - Native ETH (`0xEeee…`) is stored as WETH.
 - Token `decimals()`/`symbol()` are read lazily, with Multicall, only for
   tokens in pools that trade or are read. 8 of 10 v2 pairs never matter.
@@ -96,12 +104,16 @@ At each day's close block (the last block with timestamp ≤ 23:59:59, found by
 interpolation search from the previous close), pools in the active set are
 read with Multicall:
 
-- active set: traded in the last 7 days, pools holding a watchlist token, and
-  pools whose TVL was above the floor at the previous close. Pool TVL is
+- active set: traded today, tracked pools traded in the last 7 days, pools
+  holding a watchlist token, and pools whose TVL was above the floor at the
+  previous close. Pool TVL is
   n × the smallest leg valued at a confident price, so dust WETH next to a
   mispriced token does not keep a pool alive;
 - Uniswap v2: `getReserves`. v3: `slot0`, `liquidity`, both `balanceOf`s (no
-  price when in-range liquidity is zero). Curve: `balances(i)`, `fee()`, then a
+  price when in-range liquidity is zero). v4: StateView `getSlot0` and
+  `getLiquidity`. A v4 pool holds no tokens of its own (the PoolManager holds
+  every pool's), so its depth is the active liquidity's token amounts within
+  ±10% of the current price, assuming that liquidity spans the band. Curve: `balances(i)`, `fee()`, then a
   second Multicall with `get_dy` both ways at 0.1% of the pool balance. Their
   geometric mean cancels the fee. Metapools also get `get_dy_underlying`
   (fee-corrected). Balancer: `getPoolTokens`, plus `getNormalizedWeights` for the
@@ -162,29 +174,47 @@ Confidence is a product of factors, each stored in `details.factors`:
 
 ## Tables (`dex` schema)
 
+Milestone 2 layout (migration `drizzle/0006_dex_compact_storage.sql`, which
+rebuilds the schema; it held no production data):
+
 | Table | Key | Contents |
 |---|---|---|
-| `pools` | chain, pool_id | address, source, kind, tokens[], fee, created block, decoder meta |
-| `tokens` | chain, address | symbol, decimals |
+| `tokens` | id (unique chain, address) | symbol, decimals, whether metadata has been read |
+| `pools` | id (unique chain, pool key) | source, kind, token ids `int[]`, fee, created block, decoder meta, `tracked_from_day` |
 | `checkpoints` | chain, stage | discovery block per source; last completed day |
 | `days` | chain, day | close block, first block, run stats (RPC calls by method, logs, timings) |
-| `hourly_bars` | chain, pool, token, quote, hour | filtered volume, counts, last price |
-| `pool_states` | chain, pool, day | balances, spot quotes, TVL, state hash |
-| `daily_prices` | chain, token, day | price, confidence, liquidity, volume, method, hops, source pools, DEX-only price for anchors |
+| `hourly_bars` | pool, token, quote, hour | filtered volume (`real`), counts, last price; hour = hours since epoch |
+| `pool_days` | pool, day | depth and state hash of every tracked pool read at a close |
+| `pool_states` | pool, day | balances `real[]` and spot `[token, quote, price]` triples, written only when the state hash changes |
+| `daily_prices` | token, day | price, confidence, liquidity, volume, method, hops, candidates, source pool ids, DEX-only price for anchors, confidence factors `real[]` |
+
+What keeps it small:
+
+- Integer ids for tokens and pools instead of repeated 42–66 character keys.
+- `real` (4-byte) volumes, balances and confidence; prices stay `double`.
+- Full pool state is written only when it changes; the next day reads depth and
+  state hash from `pool_days`, which keeps parallel backfill windows independent.
+- **Tracking:** a pool's bars and states are stored only from the first day it
+  holds the liquidity floor (`pools.tracked_from_day`, the earliest such day).
+  Pools that never do (most v2/v4 pools of short-lived tokens) are still read
+  and priced in memory on the days they trade, but leave nothing behind.
+- Confidence factors are a fixed-order `real[]` (see `CONFIDENCE_FACTORS` in
+  `pricing/quality.ts`; NaN when a factor does not apply) instead of JSON.
 
 Every write is an upsert, or a delete-then-insert scoped to one day, so
-re-running any stage is idempotent. The migration is `drizzle/0005_dex_indexer.sql`.
+re-running any stage is idempotent.
 
 ## Adding a chain or a DEX
 
 - A DEX that reuses a family (a Uniswap v2/v3 fork, another Curve factory, a
   Balancer v2 deployment) is one `DexSource` entry in `src/indexer/config.ts`.
-- A new family (Solidly/Velodrome/Aerodrome, Uniswap v4) is one `DexDecoder`
-  in `src/indexer/dex/` (discovery, swap topics and decoding, state calls) plus
-  a case in `dex/index.ts`. Solidly pairs are v2-shaped with a `stable` flag and
-  a different `Swap`/`PairCreated` ABI. v4 needs the PoolManager singleton
-  (`Initialize` for discovery, `Swap` keyed by pool id) and StateView for slot0.
-  It is shaped like the Balancer family here.
+- A new family is one `DexDecoder` in `src/indexer/dex/` (discovery, swap
+  topics and decoding, state calls) plus a case in `dex/index.ts`. The v2
+  decoder already reads Solidly-family pairs (Velodrome/Aerodrome v2,
+  Equalizer: `PairCreated`/`PoolCreated` with a `stable` flag, stable pairs
+  priced with `getAmountOut` both ways). The v3 decoder reads Slipstream and
+  Algebra creation events and Algebra's `globalState()` (`v3State` on the
+  source).
 - A chain is one `IndexerChainConfig` entry: wrapped native, Multicall
   deployments with their first block, sources, and the Chainlink feeds already
   in `feeds.ts`. The RPC comes from `RPC_URL_<chainId>`.
