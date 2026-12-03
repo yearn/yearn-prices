@@ -1,0 +1,10 @@
+{"chain": 146, "rows": 267, "pricedWithout": 110, "gainedViaIndexer": 0, "pricedWith": 110, "rerunNoise": 0, "indexerQueries": 206, "stillUnpriced": {"unsupported": 157, "candidate-adapter": 49, "candidate-market": 61}}
+{"chain": 4663, "rows": 13, "pricedWithout": 13, "gainedViaIndexer": 0, "pricedWith": 13, "rerunNoise": 0, "indexerQueries": 0, "stillUnpriced": {}}
+{"chain": 80094, "rows": 46, "pricedWithout": 46, "gainedViaIndexer": 0, "pricedWith": 46, "rerunNoise": 0, "indexerQueries": 0, "stillUnpriced": {}}
+{"chain": 100, "rows": 53, "pricedWithout": 53, "gainedViaIndexer": 0, "pricedWith": 53, "rerunNoise": 0, "indexerQueries": 0, "stillUnpriced": {}}
+{"chain": 747474, "rows": 172, "pricedWithout": 171, "gainedViaIndexer": 0, "pricedWith": 171, "rerunNoise": 0, "indexerQueries": 1, "stillUnpriced": {"unsupported": 1}}
+{"chain": 137, "rows": 348, "pricedWithout": 263, "gainedViaIndexer": 0, "pricedWith": 263, "rerunNoise": 0, "indexerQueries": 85, "stillUnpriced": {"unsupported": 85}}
+{"chain": 42161, "rows": 599, "pricedWithout": 583, "gainedViaIndexer": 0, "pricedWith": 583, "rerunNoise": 0, "indexerQueries": 16, "stillUnpriced": {"unsupported": 16}}
+{"chain": 10, "rows": 997, "pricedWithout": 799, "gainedViaIndexer": 0, "pricedWith": 799, "rerunNoise": 0, "indexerQueries": 198, "stillUnpriced": {"retryable": 196, "unsupported": 2}}
+{"chain": 1, "rows": 1500, "pricedWithout": 635, "gainedViaIndexer": 0, "pricedWith": 635, "rerunNoise": 468, "indexerQueries": 863, "stillUnpriced": {"invalid": 158, "unsupported": 239}}
+{"chain": 8453, "rows": 826, "pricedWithout": 738, "gainedViaIndexer": 0, "pricedWith": 738, "rerunNoise": 0, "indexerQueries": 88, "stillUnpriced": {"unsupported": 74, "invalid": 14}}

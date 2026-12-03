@@ -4,6 +4,8 @@ import { parseArgs } from 'node:util'
 import { config } from 'dotenv'
 import { parseManifest } from '../src/backfill/manifest'
 import { getChainClient } from '../src/clients/rpc'
+import { indexerDatabaseUrl } from '../src/indexer/cli'
+import { INDEXER_CHAINS } from '../src/indexer/config'
 import { HistoricalSourceRegistry } from '../src/registries/historical'
 import { createMarketPriceResolver } from '../src/registries/market-price'
 import {
@@ -12,6 +14,7 @@ import {
   createDefiLlamaHistoricalSource,
   createOptionalBobsHistoricalSource
 } from '../src/sources'
+import { createDexIndexerHistoricalSource } from '../src/sources/dex-indexer'
 import { createOnchainPriceAdapters } from '../src/sources/onchain/adapters'
 import { RecursivePriceEngine } from '../src/sources/onchain/engine'
 import { RecursiveDependencyError } from '../src/sources/onchain/errors'
@@ -35,6 +38,8 @@ const { values } = parseArgs({
     'provider-rps': { type: 'string', default: '1' },
     'not-before': { type: 'string' },
     'no-defillama': { type: 'boolean', default: false },
+    'dex-indexer': { type: 'boolean', default: false },
+    'dex-indexer-min-confidence': { type: 'string', default: '0.5' },
     'prefetch-evidence': { type: 'string' },
     'prefetch-manifest': { type: 'string' },
     'discovery-rounds': { type: 'string', default: '8' },
@@ -72,10 +77,21 @@ const provider = values['no-defillama']
       }
     })
 const bobs = createOptionalBobsHistoricalSource()
+// Opt-in: the DEX indexer's daily closes (local INDEXER_DATABASE_URL) as leg prices.
+const dexIndexerMinConfidence = Number(values['dex-indexer-min-confidence'])
+if (!(dexIndexerMinConfidence >= 0 && dexIndexerMinConfidence <= 1))
+  throw new Error('dex-indexer-min-confidence must be 0..1')
+const dexIndexer = values['dex-indexer']
+  ? createDexIndexerHistoricalSource(indexerDatabaseUrl(process.env, false), {
+      chains: new Set(Object.keys(INDEXER_CHAINS).map(Number)),
+      minConfidence: dexIndexerMinConfidence
+    })
+  : null
 const marketSources = [
   ...(provider ? [createDefiLlamaHistoricalSource(provider)] : []),
   createChainlinkHistoricalSource(),
   ...(bobs ? [bobs] : []),
+  ...(dexIndexer ? [dexIndexer.source] : []),
   ...(provider ? [createDefiLlamaAliasHistoricalSource(provider)] : [])
 ]
 const prefetchTargets: CoinTarget[] = manifest.targets.map((target) => ({
@@ -153,6 +169,7 @@ writeFileSync(
     maxDepth: DEFAULT_MAX_DEPTH,
     resolutionBudgetPerTarget: scheduler === 'recursive' ? 32 : null,
     marketSources: marketSources.map((source) => source.name),
+    dexIndexerMinConfidence: dexIndexer ? dexIndexerMinConfidence : null,
     note: provider
       ? 'Batched market observations matched with the existing 6h matcher; shared cache and offline retries. Market sources precede the unchanged adapter graph. Candidate success is not EOD certification. No DB writes.'
       : 'DeFiLlama, its aliases, and its caches disabled. Chainlink and unchanged on-chain adapters only. No DB writes.'
@@ -329,3 +346,4 @@ if (scheduler === 'graph') {
     `${JSON.stringify({ type: 'complete', finishedAt: new Date().toISOString(), completed, counts, providerRetries, discovery, batching: provider?.stats ?? null })}\n`
   )
 }
+await dexIndexer?.close()

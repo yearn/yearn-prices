@@ -6,7 +6,8 @@ export const SOURCE_PRIORITY = [
   'curve',
   'derived',
   'defillama-alias',
-  'enso'
+  'enso',
+  'dex-indexer'
 ] as const
 
 export type PriceSource = (typeof SOURCE_PRIORITY)[number]

@@ -19,7 +19,9 @@ describe('backfill spec-13 compatibility', () => {
       'curve',
       'derived',
       'defillama-alias',
-      'enso'
+      'enso',
+      // Appended last: the DEX indexer's closes rank below every existing source.
+      'dex-indexer'
     ])
   })
 
