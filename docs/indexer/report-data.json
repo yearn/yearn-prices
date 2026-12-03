@@ -1,0 +1,2410 @@
+[
+  {
+    "chainId": 1,
+    "chain": "ethereum",
+    "indexed": {
+      "days": 37,
+      "from": "2026-10-25",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-10",
+        "days": 7,
+        "pricedPerDay": 1477,
+        "confidentPerDay": 185,
+        "rpc": 1441,
+        "wallMinutes": 8,
+        "logs": 2487131
+      },
+      {
+        "month": "2026-11",
+        "days": 30,
+        "pricedPerDay": 1638,
+        "confidentPerDay": 168,
+        "rpc": 5935,
+        "wallMinutes": 34,
+        "logs": 10196173
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 5,
+      "tokenDays": 270,
+      "defillama": {
+        ">= 0.8": {
+          "n": 161,
+          "median": 0.0006553184463352624,
+          "p90": 0.003435152924326834,
+          "max": 0.0075401555058580705,
+          "within1": 161,
+          "within5": 161
+        },
+        "0.5 - 0.8": {
+          "n": 28,
+          "median": 0.0010125968237689187,
+          "p90": 0.007342574055669404,
+          "max": 0.010113733821045967,
+          "within1": 27,
+          "within5": 28
+        },
+        "0.3 - 0.5": {
+          "n": 4,
+          "median": 0.0016654592313892769,
+          "p90": 0.06674772952679175,
+          "max": 0.06674772952679175,
+          "within1": 3,
+          "within5": 3
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 5,
+          "median": 0.0017254765772636294,
+          "p90": 0.0018585293331174757,
+          "max": 0.0018585293331174757,
+          "within1": 5,
+          "within5": 5
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 112,
+        "median": 0.00043953134706825603,
+        "p90": 0.006509971991923491,
+        "max": 0.015396841817432394,
+        "within1": 105,
+        "within5": 112
+      },
+      "bridgedAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "grossDisagreements": 3
+    },
+    "blocked": {
+      "targets": 1841,
+      "onIndexedDays": 240,
+      "priced": 61,
+      "confident": 26,
+      "assetsConfident": 2
+    },
+    "queue": {
+      "rows": 155802,
+      "preGenesis": 0,
+      "onIndexedDays": 17162,
+      "priced": 815,
+      "confident": 374
+    },
+    "cost": {
+      "rpc": 7376,
+      "rpcPerDay": 199,
+      "wallHours": 0.6983319444444445,
+      "wallSecondsPerDay": 67.94581081081081
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 721979,
+        "poolDays": 132610,
+        "poolStates": 82706,
+        "dailyPrices": 59477
+      },
+      "bytes": 141213025.93427306,
+      "perMonthBytes": 114497048.054816,
+      "directoryBytes": 574619424.921053,
+      "pools": 830633,
+      "tokens": 638152
+    }
+  },
+  {
+    "chainId": 10,
+    "chain": "optimism",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 30,
+        "confidentPerDay": 9,
+        "rpc": 547,
+        "wallMinutes": 5,
+        "logs": 2064407
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 213,
+      "defillama": {
+        ">= 0.8": {
+          "n": 41,
+          "median": 0.0006419512250573911,
+          "p90": 0.0015772889770364618,
+          "max": 0.002008074380379865,
+          "within1": 41,
+          "within5": 41
+        },
+        "0.5 - 0.8": {
+          "n": 11,
+          "median": 0.0005658232397283136,
+          "p90": 0.0012720557707238678,
+          "max": 0.001575316494822343,
+          "within1": 11,
+          "within5": 11
+        },
+        "0.3 - 0.5": {
+          "n": 60,
+          "median": 0.0017886143130436127,
+          "p90": 0.009017669883535806,
+          "max": 0.015849427639065494,
+          "within1": 57,
+          "within5": 60
+        },
+        "< 0.3": {
+          "n": 80,
+          "median": 0.002728859247034199,
+          "p90": 0.013451948343060516,
+          "max": 0.023671368363314294,
+          "within1": 70,
+          "within5": 80
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 34,
+          "median": 0.0006109477319301004,
+          "p90": 0.001514241650241166,
+          "max": 0.0020360432225905445,
+          "within1": 34,
+          "within5": 34
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 41,
+        "median": 0.000387198302024494,
+        "p90": 0.0016178549066558912,
+        "max": 0.0021600145601512466,
+        "within1": 41,
+        "within5": 41
+      },
+      "bridgedAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 12297,
+      "preGenesis": 0,
+      "onIndexedDays": 997,
+      "priced": 42,
+      "confident": 39
+    },
+    "cost": {
+      "rpc": 547,
+      "rpcPerDay": 78,
+      "wallHours": 0.07951027777777778,
+      "wallSecondsPerDay": 40.891000000000005
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 9063,
+        "poolDays": 522,
+        "poolStates": 485,
+        "dailyPrices": 213
+      },
+      "bytes": 1397583.5057614897,
+      "perMonthBytes": 5989643.59612067,
+      "directoryBytes": 79634609.22787659,
+      "pools": 132710,
+      "tokens": 44085
+    }
+  },
+  {
+    "chainId": 100,
+    "chain": "gnosis",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 10,
+        "confidentPerDay": 5,
+        "rpc": 316,
+        "wallMinutes": 2,
+        "logs": 686436
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 72,
+      "defillama": {
+        ">= 0.8": {
+          "n": 26,
+          "median": 0.0011193750206708875,
+          "p90": 0.0018218843110249239,
+          "max": 0.006620722360477949,
+          "within1": 26,
+          "within5": 26
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 14,
+          "median": 0.002872677512016142,
+          "p90": 0.014488554672342113,
+          "max": 0.02838648433908264,
+          "within1": 11,
+          "within5": 14
+        },
+        "< 0.3": {
+          "n": 23,
+          "median": 0.002006232683796627,
+          "p90": 0.01306527108936073,
+          "max": 0.32857358676174564,
+          "within1": 17,
+          "within5": 22
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 7,
+          "median": 0.0012565339771757333,
+          "p90": 0.0014648896112134935,
+          "max": 0.0014648896112134935,
+          "within1": 7,
+          "within5": 7
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 28,
+        "median": 0.0008247550807062853,
+        "p90": 0.00305448820162435,
+        "max": 0.0062971169502035185,
+        "within1": 28,
+        "within5": 28
+      },
+      "bridgedAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 678,
+      "preGenesis": 0,
+      "onIndexedDays": 53,
+      "priced": 0,
+      "confident": 0
+    },
+    "cost": {
+      "rpc": 316,
+      "rpcPerDay": 45,
+      "wallHours": 0.0373325,
+      "wallSecondsPerDay": 19.199571428571428
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 1994,
+        "poolDays": 119,
+        "poolStates": 113,
+        "dailyPrices": 72
+      },
+      "bytes": 315700.72358782263,
+      "perMonthBytes": 1353003.1010906685,
+      "directoryBytes": 8333349.232776436,
+      "pools": 12436,
+      "tokens": 8272
+    }
+  },
+  {
+    "chainId": 137,
+    "chain": "polygon",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 102,
+        "confidentPerDay": 15,
+        "rpc": 1251,
+        "wallMinutes": 9,
+        "logs": 1879278
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 259,
+      "defillama": {
+        ">= 0.8": {
+          "n": 49,
+          "median": 0.00038582432844869174,
+          "p90": 0.0017628391474804328,
+          "max": 0.002472258583209097,
+          "within1": 49,
+          "within5": 49
+        },
+        "0.5 - 0.8": {
+          "n": 52,
+          "median": 0.002831509213411243,
+          "p90": 0.0036055793106984924,
+          "max": 0.0055122457364136235,
+          "within1": 52,
+          "within5": 52
+        },
+        "0.3 - 0.5": {
+          "n": 88,
+          "median": 0.0022826848280997902,
+          "p90": 0.014883616593571403,
+          "max": 0.02952473097229391,
+          "within1": 73,
+          "within5": 88
+        },
+        "< 0.3": {
+          "n": 5,
+          "median": 0.004007895274125373,
+          "p90": 0.035074334791308504,
+          "max": 0.035074334791308504,
+          "within1": 4,
+          "within5": 5
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 7,
+          "median": 0.0007164346961558987,
+          "p90": 0.002099274628912573,
+          "max": 0.002099274628912573,
+          "within1": 7,
+          "within5": 7
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 35,
+        "median": 0.0003762299723115703,
+        "p90": 0.0018391173817724482,
+        "max": 0.004432519067034679,
+        "within1": 35,
+        "within5": 35
+      },
+      "bridgedAnchors": {
+        "n": 14,
+        "median": 0.0003496839441523014,
+        "p90": 0.001604922858151614,
+        "max": 0.002108312874476881,
+        "within1": 14,
+        "within5": 14
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 242,
+      "onIndexedDays": 4,
+      "priced": 4,
+      "confident": 4,
+      "assetsConfident": 1
+    },
+    "queue": {
+      "rows": 3812,
+      "preGenesis": 0,
+      "onIndexedDays": 348,
+      "priced": 24,
+      "confident": 24
+    },
+    "cost": {
+      "rpc": 1251,
+      "rpcPerDay": 179,
+      "wallHours": 0.14360194444444443,
+      "wallSecondsPerDay": 73.85242857142858
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 26746,
+        "poolDays": 1865,
+        "poolStates": 1724,
+        "dailyPrices": 717
+      },
+      "bytes": 4242283.7929802425,
+      "perMonthBytes": 18181216.25562961,
+      "directoryBytes": 191514695.28465718,
+      "pools": 279574,
+      "tokens": 205801
+    }
+  },
+  {
+    "chainId": 146,
+    "chain": "sonic",
+    "indexed": {
+      "days": 713,
+      "from": "2024-12-18",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2024-12",
+        "days": 14,
+        "pricedPerDay": 6,
+        "confidentPerDay": 1,
+        "rpc": 506,
+        "wallMinutes": 4,
+        "logs": 650580
+      },
+      {
+        "month": "2025-01",
+        "days": 31,
+        "pricedPerDay": 33,
+        "confidentPerDay": 7,
+        "rpc": 1378,
+        "wallMinutes": 13,
+        "logs": 3946008
+      },
+      {
+        "month": "2025-02",
+        "days": 28,
+        "pricedPerDay": 47,
+        "confidentPerDay": 11,
+        "rpc": 2621,
+        "wallMinutes": 38,
+        "logs": 6840101
+      },
+      {
+        "month": "2025-03",
+        "days": 31,
+        "pricedPerDay": 64,
+        "confidentPerDay": 14,
+        "rpc": 3363,
+        "wallMinutes": 34,
+        "logs": 8139833
+      },
+      {
+        "month": "2025-04",
+        "days": 30,
+        "pricedPerDay": 68,
+        "confidentPerDay": 15,
+        "rpc": 2968,
+        "wallMinutes": 30,
+        "logs": 7536492
+      },
+      {
+        "month": "2025-05",
+        "days": 31,
+        "pricedPerDay": 71,
+        "confidentPerDay": 14,
+        "rpc": 4838,
+        "wallMinutes": 59,
+        "logs": 13202076
+      },
+      {
+        "month": "2025-06",
+        "days": 30,
+        "pricedPerDay": 58,
+        "confidentPerDay": 12,
+        "rpc": 2727,
+        "wallMinutes": 26,
+        "logs": 5995936
+      },
+      {
+        "month": "2025-07",
+        "days": 31,
+        "pricedPerDay": 58,
+        "confidentPerDay": 11,
+        "rpc": 2147,
+        "wallMinutes": 23,
+        "logs": 5257659
+      },
+      {
+        "month": "2025-08",
+        "days": 31,
+        "pricedPerDay": 50,
+        "confidentPerDay": 10,
+        "rpc": 1855,
+        "wallMinutes": 16,
+        "logs": 4079341
+      },
+      {
+        "month": "2025-09",
+        "days": 30,
+        "pricedPerDay": 48,
+        "confidentPerDay": 10,
+        "rpc": 1385,
+        "wallMinutes": 13,
+        "logs": 2730585
+      },
+      {
+        "month": "2025-10",
+        "days": 31,
+        "pricedPerDay": 40,
+        "confidentPerDay": 9,
+        "rpc": 1811,
+        "wallMinutes": 20,
+        "logs": 3921112
+      },
+      {
+        "month": "2025-11",
+        "days": 30,
+        "pricedPerDay": 27,
+        "confidentPerDay": 7,
+        "rpc": 1702,
+        "wallMinutes": 13,
+        "logs": 3031992
+      },
+      {
+        "month": "2025-12",
+        "days": 31,
+        "pricedPerDay": 22,
+        "confidentPerDay": 6,
+        "rpc": 1062,
+        "wallMinutes": 8,
+        "logs": 1770289
+      },
+      {
+        "month": "2026-01",
+        "days": 31,
+        "pricedPerDay": 18,
+        "confidentPerDay": 5,
+        "rpc": 1014,
+        "wallMinutes": 8,
+        "logs": 1660788
+      },
+      {
+        "month": "2026-02",
+        "days": 28,
+        "pricedPerDay": 15,
+        "confidentPerDay": 5,
+        "rpc": 1063,
+        "wallMinutes": 10,
+        "logs": 1978088
+      },
+      {
+        "month": "2026-03",
+        "days": 31,
+        "pricedPerDay": 14,
+        "confidentPerDay": 5,
+        "rpc": 1070,
+        "wallMinutes": 13,
+        "logs": 1469997
+      },
+      {
+        "month": "2026-04",
+        "days": 30,
+        "pricedPerDay": 13,
+        "confidentPerDay": 5,
+        "rpc": 1160,
+        "wallMinutes": 10,
+        "logs": 1048632
+      },
+      {
+        "month": "2026-05",
+        "days": 31,
+        "pricedPerDay": 13,
+        "confidentPerDay": 5,
+        "rpc": 1115,
+        "wallMinutes": 7,
+        "logs": 1036189
+      },
+      {
+        "month": "2026-06",
+        "days": 30,
+        "pricedPerDay": 12,
+        "confidentPerDay": 5,
+        "rpc": 1563,
+        "wallMinutes": 13,
+        "logs": 2066208
+      },
+      {
+        "month": "2026-07",
+        "days": 31,
+        "pricedPerDay": 11,
+        "confidentPerDay": 5,
+        "rpc": 992,
+        "wallMinutes": 9,
+        "logs": 1251673
+      },
+      {
+        "month": "2026-08",
+        "days": 31,
+        "pricedPerDay": 11,
+        "confidentPerDay": 5,
+        "rpc": 1089,
+        "wallMinutes": 12,
+        "logs": 1228244
+      },
+      {
+        "month": "2026-09",
+        "days": 30,
+        "pricedPerDay": 11,
+        "confidentPerDay": 5,
+        "rpc": 1058,
+        "wallMinutes": 15,
+        "logs": 1517089
+      },
+      {
+        "month": "2026-10",
+        "days": 31,
+        "pricedPerDay": 13,
+        "confidentPerDay": 5,
+        "rpc": 1176,
+        "wallMinutes": 18,
+        "logs": 1603905
+      },
+      {
+        "month": "2026-11",
+        "days": 30,
+        "pricedPerDay": 10,
+        "confidentPerDay": 5,
+        "rpc": 820,
+        "wallMinutes": 8,
+        "logs": 1027861
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 101,
+      "tokenDays": 2322,
+      "defillama": {
+        ">= 0.8": {
+          "n": 457,
+          "median": 0.0008507022185588742,
+          "p90": 0.0028924298204167087,
+          "max": 0.012367338611559031,
+          "within1": 455,
+          "within5": 457
+        },
+        "0.5 - 0.8": {
+          "n": 264,
+          "median": 0.0030307176748197717,
+          "p90": 0.01164249630269465,
+          "max": 3.38977625194756,
+          "within1": 225,
+          "within5": 253
+        },
+        "0.3 - 0.5": {
+          "n": 624,
+          "median": 0.006313926203709186,
+          "p90": 0.020473564811318345,
+          "max": 0.2384056225207909,
+          "within1": 409,
+          "within5": 611
+        },
+        "< 0.3": {
+          "n": 669,
+          "median": 0.008090606957742441,
+          "p90": 0.41908612214667507,
+          "max": 8.72746757600424,
+          "within1": 369,
+          "within5": 567
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 97,
+          "median": 0.0007651915995565695,
+          "p90": 0.0023636996503165753,
+          "max": 0.005996739248294691,
+          "within1": 97,
+          "within5": 97
+        },
+        "0.5 - 0.8": {
+          "n": 2,
+          "median": 0.012063567859951219,
+          "p90": 0.02082890056696285,
+          "max": 0.02082890056696285,
+          "within1": 1,
+          "within5": 2
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 466,
+        "median": 0.0008089100447054576,
+        "p90": 0.0031816357609553148,
+        "max": 3.374885016034346,
+        "within1": 455,
+        "within5": 455
+      },
+      "bridgedAnchors": {
+        "n": 4,
+        "median": 0.003056459914987264,
+        "p90": 0.003240975069829455,
+        "max": 0.003240975069829455,
+        "within1": 4,
+        "within5": 4
+      },
+      "grossDisagreements": 1
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 2749,
+      "preGenesis": 2448,
+      "onIndexedDays": 267,
+      "priced": 42,
+      "confident": 42
+    },
+    "cost": {
+      "rpc": 40483,
+      "rpcPerDay": 57,
+      "wallHours": 7.004606388888889,
+      "wallSecondsPerDay": 35.36687657784011
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 1463582,
+        "poolDays": 166788,
+        "poolStates": 130698,
+        "dailyPrices": 22203
+      },
+      "bytes": 242237049.3209907,
+      "perMonthBytes": 10192302.215469455,
+      "directoryBytes": 18108551.46886252,
+      "pools": 25197,
+      "tokens": 22580
+    }
+  },
+  {
+    "chainId": 250,
+    "chain": "fantom",
+    "indexed": {
+      "days": 2160,
+      "from": "2021-01-01",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2021-01",
+        "days": 31,
+        "pricedPerDay": 3,
+        "confidentPerDay": 0,
+        "rpc": 440,
+        "wallMinutes": 2,
+        "logs": 3465
+      },
+      {
+        "month": "2021-02",
+        "days": 28,
+        "pricedPerDay": 4,
+        "confidentPerDay": 1,
+        "rpc": 412,
+        "wallMinutes": 2,
+        "logs": 12671
+      },
+      {
+        "month": "2021-03",
+        "days": 31,
+        "pricedPerDay": 6,
+        "confidentPerDay": 2,
+        "rpc": 573,
+        "wallMinutes": 4,
+        "logs": 139857
+      },
+      {
+        "month": "2021-04",
+        "days": 30,
+        "pricedPerDay": 11,
+        "confidentPerDay": 3,
+        "rpc": 794,
+        "wallMinutes": 8,
+        "logs": 954984
+      },
+      {
+        "month": "2021-05",
+        "days": 31,
+        "pricedPerDay": 28,
+        "confidentPerDay": 5,
+        "rpc": 3153,
+        "wallMinutes": 33,
+        "logs": 6826166
+      },
+      {
+        "month": "2021-06",
+        "days": 30,
+        "pricedPerDay": 33,
+        "confidentPerDay": 5,
+        "rpc": 2003,
+        "wallMinutes": 22,
+        "logs": 5166572
+      },
+      {
+        "month": "2021-07",
+        "days": 31,
+        "pricedPerDay": 38,
+        "confidentPerDay": 6,
+        "rpc": 2153,
+        "wallMinutes": 24,
+        "logs": 5903137
+      },
+      {
+        "month": "2021-08",
+        "days": 31,
+        "pricedPerDay": 43,
+        "confidentPerDay": 7,
+        "rpc": 2286,
+        "wallMinutes": 25,
+        "logs": 6063398
+      },
+      {
+        "month": "2021-09",
+        "days": 30,
+        "pricedPerDay": 59,
+        "confidentPerDay": 9,
+        "rpc": 1852,
+        "wallMinutes": 23,
+        "logs": 4803712
+      },
+      {
+        "month": "2021-10",
+        "days": 31,
+        "pricedPerDay": 82,
+        "confidentPerDay": 14,
+        "rpc": 2626,
+        "wallMinutes": 31,
+        "logs": 5487568
+      },
+      {
+        "month": "2021-11",
+        "days": 30,
+        "pricedPerDay": 111,
+        "confidentPerDay": 19,
+        "rpc": 3372,
+        "wallMinutes": 32,
+        "logs": 6007300
+      },
+      {
+        "month": "2021-12",
+        "days": 31,
+        "pricedPerDay": 121,
+        "confidentPerDay": 20,
+        "rpc": 3761,
+        "wallMinutes": 36,
+        "logs": 7444370
+      },
+      {
+        "month": "2022-01",
+        "days": 31,
+        "pricedPerDay": 164,
+        "confidentPerDay": 25,
+        "rpc": 4544,
+        "wallMinutes": 55,
+        "logs": 9871322
+      },
+      {
+        "month": "2022-02",
+        "days": 28,
+        "pricedPerDay": 196,
+        "confidentPerDay": 34,
+        "rpc": 4492,
+        "wallMinutes": 51,
+        "logs": 9904608
+      },
+      {
+        "month": "2022-03",
+        "days": 31,
+        "pricedPerDay": 209,
+        "confidentPerDay": 34,
+        "rpc": 3572,
+        "wallMinutes": 49,
+        "logs": 10031502
+      },
+      {
+        "month": "2022-04",
+        "days": 30,
+        "pricedPerDay": 219,
+        "confidentPerDay": 37,
+        "rpc": 2632,
+        "wallMinutes": 37,
+        "logs": 7866679
+      },
+      {
+        "month": "2022-05",
+        "days": 31,
+        "pricedPerDay": 170,
+        "confidentPerDay": 24,
+        "rpc": 2971,
+        "wallMinutes": 42,
+        "logs": 10087490
+      },
+      {
+        "month": "2022-06",
+        "days": 30,
+        "pricedPerDay": 137,
+        "confidentPerDay": 19,
+        "rpc": 3243,
+        "wallMinutes": 46,
+        "logs": 11430219
+      },
+      {
+        "month": "2022-07",
+        "days": 31,
+        "pricedPerDay": 129,
+        "confidentPerDay": 17,
+        "rpc": 3390,
+        "wallMinutes": 48,
+        "logs": 12675579
+      },
+      {
+        "month": "2022-08",
+        "days": 31,
+        "pricedPerDay": 136,
+        "confidentPerDay": 18,
+        "rpc": 3251,
+        "wallMinutes": 40,
+        "logs": 11582016
+      },
+      {
+        "month": "2022-09",
+        "days": 30,
+        "pricedPerDay": 126,
+        "confidentPerDay": 17,
+        "rpc": 3196,
+        "wallMinutes": 43,
+        "logs": 10689904
+      },
+      {
+        "month": "2022-10",
+        "days": 31,
+        "pricedPerDay": 116,
+        "confidentPerDay": 16,
+        "rpc": 3262,
+        "wallMinutes": 44,
+        "logs": 10597840
+      },
+      {
+        "month": "2022-11",
+        "days": 30,
+        "pricedPerDay": 104,
+        "confidentPerDay": 15,
+        "rpc": 1217,
+        "wallMinutes": 17,
+        "logs": 3241966
+      },
+      {
+        "month": "2022-12",
+        "days": 31,
+        "pricedPerDay": 104,
+        "confidentPerDay": 14,
+        "rpc": 1182,
+        "wallMinutes": 13,
+        "logs": 2673079
+      },
+      {
+        "month": "2023-01",
+        "days": 31,
+        "pricedPerDay": 107,
+        "confidentPerDay": 15,
+        "rpc": 1438,
+        "wallMinutes": 17,
+        "logs": 3554908
+      },
+      {
+        "month": "2023-02",
+        "days": 28,
+        "pricedPerDay": 121,
+        "confidentPerDay": 16,
+        "rpc": 1580,
+        "wallMinutes": 20,
+        "logs": 4068402
+      },
+      {
+        "month": "2023-03",
+        "days": 31,
+        "pricedPerDay": 116,
+        "confidentPerDay": 14,
+        "rpc": 1687,
+        "wallMinutes": 20,
+        "logs": 4007990
+      },
+      {
+        "month": "2023-04",
+        "days": 30,
+        "pricedPerDay": 112,
+        "confidentPerDay": 15,
+        "rpc": 1356,
+        "wallMinutes": 14,
+        "logs": 1959685
+      },
+      {
+        "month": "2023-05",
+        "days": 31,
+        "pricedPerDay": 103,
+        "confidentPerDay": 14,
+        "rpc": 1261,
+        "wallMinutes": 14,
+        "logs": 1606635
+      },
+      {
+        "month": "2023-06",
+        "days": 30,
+        "pricedPerDay": 92,
+        "confidentPerDay": 12,
+        "rpc": 960,
+        "wallMinutes": 13,
+        "logs": 1991860
+      },
+      {
+        "month": "2023-07",
+        "days": 31,
+        "pricedPerDay": 15,
+        "confidentPerDay": 2,
+        "rpc": 1119,
+        "wallMinutes": 16,
+        "logs": 2359479
+      },
+      {
+        "month": "2023-08",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 739,
+        "wallMinutes": 9,
+        "logs": 1085607
+      },
+      {
+        "month": "2023-09",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 673,
+        "wallMinutes": 7,
+        "logs": 793972
+      },
+      {
+        "month": "2023-10",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 686,
+        "wallMinutes": 7,
+        "logs": 831392
+      },
+      {
+        "month": "2023-11",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1055,
+        "wallMinutes": 9,
+        "logs": 1211806
+      },
+      {
+        "month": "2023-12",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1183,
+        "wallMinutes": 12,
+        "logs": 1906182
+      },
+      {
+        "month": "2024-01",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 952,
+        "wallMinutes": 9,
+        "logs": 1383701
+      },
+      {
+        "month": "2024-02",
+        "days": 29,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 921,
+        "wallMinutes": 7,
+        "logs": 1041585
+      },
+      {
+        "month": "2024-03",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1371,
+        "wallMinutes": 12,
+        "logs": 2129654
+      },
+      {
+        "month": "2024-04",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1078,
+        "wallMinutes": 11,
+        "logs": 1907248
+      },
+      {
+        "month": "2024-05",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 995,
+        "wallMinutes": 9,
+        "logs": 1409423
+      },
+      {
+        "month": "2024-06",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1303,
+        "wallMinutes": 10,
+        "logs": 1865953
+      },
+      {
+        "month": "2024-07",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 2194,
+        "wallMinutes": 12,
+        "logs": 1404269
+      },
+      {
+        "month": "2024-08",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 2030,
+        "wallMinutes": 12,
+        "logs": 1661265
+      },
+      {
+        "month": "2024-09",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 2052,
+        "wallMinutes": 14,
+        "logs": 1908640
+      },
+      {
+        "month": "2024-10",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 2427,
+        "wallMinutes": 18,
+        "logs": 2837122
+      },
+      {
+        "month": "2024-11",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 2504,
+        "wallMinutes": 18,
+        "logs": 3288727
+      },
+      {
+        "month": "2024-12",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 2505,
+        "wallMinutes": 16,
+        "logs": 2979820
+      },
+      {
+        "month": "2025-01",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 2090,
+        "wallMinutes": 11,
+        "logs": 2374578
+      },
+      {
+        "month": "2025-02",
+        "days": 28,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1710,
+        "wallMinutes": 8,
+        "logs": 1992719
+      },
+      {
+        "month": "2025-03",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1697,
+        "wallMinutes": 8,
+        "logs": 1553372
+      },
+      {
+        "month": "2025-04",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1243,
+        "wallMinutes": 6,
+        "logs": 1113761
+      },
+      {
+        "month": "2025-05",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1728,
+        "wallMinutes": 7,
+        "logs": 970497
+      },
+      {
+        "month": "2025-06",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1810,
+        "wallMinutes": 7,
+        "logs": 473428
+      },
+      {
+        "month": "2025-07",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1972,
+        "wallMinutes": 8,
+        "logs": 601840
+      },
+      {
+        "month": "2025-08",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1631,
+        "wallMinutes": 6,
+        "logs": 433231
+      },
+      {
+        "month": "2025-09",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 932,
+        "wallMinutes": 4,
+        "logs": 311215
+      },
+      {
+        "month": "2025-10",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 730,
+        "wallMinutes": 3,
+        "logs": 263447
+      },
+      {
+        "month": "2025-11",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 814,
+        "wallMinutes": 3,
+        "logs": 218636
+      },
+      {
+        "month": "2025-12",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1046,
+        "wallMinutes": 4,
+        "logs": 190215
+      },
+      {
+        "month": "2026-01",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 1109,
+        "wallMinutes": 4,
+        "logs": 477973
+      },
+      {
+        "month": "2026-02",
+        "days": 28,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 896,
+        "wallMinutes": 4,
+        "logs": 447626
+      },
+      {
+        "month": "2026-03",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 747,
+        "wallMinutes": 3,
+        "logs": 442717
+      },
+      {
+        "month": "2026-04",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 810,
+        "wallMinutes": 3,
+        "logs": 661440
+      },
+      {
+        "month": "2026-05",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 881,
+        "wallMinutes": 4,
+        "logs": 981203
+      },
+      {
+        "month": "2026-06",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 733,
+        "wallMinutes": 3,
+        "logs": 858761
+      },
+      {
+        "month": "2026-07",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 613,
+        "wallMinutes": 3,
+        "logs": 414869
+      },
+      {
+        "month": "2026-08",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 573,
+        "wallMinutes": 3,
+        "logs": 464932
+      },
+      {
+        "month": "2026-09",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 635,
+        "wallMinutes": 3,
+        "logs": 490521
+      },
+      {
+        "month": "2026-10",
+        "days": 31,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 582,
+        "wallMinutes": 2,
+        "logs": 232385
+      },
+      {
+        "month": "2026-11",
+        "days": 30,
+        "pricedPerDay": 0,
+        "confidentPerDay": 0,
+        "rpc": 629,
+        "wallMinutes": 2,
+        "logs": 431608
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 308,
+      "tokenDays": 4046,
+      "defillama": {
+        ">= 0.8": {
+          "n": 90,
+          "median": 0.0018146393953000772,
+          "p90": 0.00547896749288701,
+          "max": 0.014503269139343411,
+          "within1": 87,
+          "within5": 90
+        },
+        "0.5 - 0.8": {
+          "n": 468,
+          "median": 0.0025862288192004534,
+          "p90": 0.00897510594183304,
+          "max": 0.11147863264367341,
+          "within1": 427,
+          "within5": 466
+        },
+        "0.3 - 0.5": {
+          "n": 768,
+          "median": 0.0033889245201635942,
+          "p90": 0.018498560526022945,
+          "max": 0.4847638151367999,
+          "within1": 622,
+          "within5": 757
+        },
+        "< 0.3": {
+          "n": 227,
+          "median": 0.007439002100512959,
+          "p90": 0.036605907539551286,
+          "max": 2.4688494776672507,
+          "within1": 130,
+          "within5": 218
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 621,
+          "median": 0.00124421451605905,
+          "p90": 0.004653369489725057,
+          "max": 0.0460485633444061,
+          "within1": 602,
+          "within5": 621
+        },
+        "0.5 - 0.8": {
+          "n": 113,
+          "median": 0.0015471493063399233,
+          "p90": 0.004941053026940145,
+          "max": 0.034782683823684435,
+          "within1": 107,
+          "within5": 113
+        },
+        "0.3 - 0.5": {
+          "n": 21,
+          "median": 0.004345862998825778,
+          "p90": 0.03706210432439461,
+          "max": 0.07757540014427233,
+          "within1": 13,
+          "within5": 20
+        },
+        "< 0.3": {
+          "n": 11,
+          "median": 0.011198026136714945,
+          "p90": 0.0347466320746721,
+          "max": 0.035679732725312996,
+          "within1": 5,
+          "within5": 11
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "bridgedAnchors": {
+        "n": 549,
+        "median": 0.0007825429048575749,
+        "p90": 0.0033842067724447755,
+        "max": 0.010444586369560693,
+        "within1": 546,
+        "within5": 549
+      },
+      "grossDisagreements": 35
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 8888,
+      "preGenesis": 0,
+      "onIndexedDays": 8888,
+      "priced": 18,
+      "confident": 2
+    },
+    "cost": {
+      "rpc": 120057,
+      "rpcPerDay": 56,
+      "wallHours": 18.997030555555554,
+      "wallSecondsPerDay": 31.66171759259259
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 1242874,
+        "poolDays": 1322088,
+        "poolStates": 904432,
+        "dailyPrices": 91411
+      },
+      "bytes": 515012903.267438,
+      "perMonthBytes": 7152956.989825528,
+      "directoryBytes": 32487697.067651026,
+      "pools": 46242,
+      "tokens": 37895
+    }
+  },
+  {
+    "chainId": 4663,
+    "chain": "robinhood",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 123,
+        "confidentPerDay": 21,
+        "rpc": 2764,
+        "wallMinutes": 40,
+        "logs": 9659975
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 238,
+      "defillama": {
+        ">= 0.8": {
+          "n": 14,
+          "median": 0.0008055240196829239,
+          "p90": 0.0029913478957881434,
+          "max": 0.004284012143929039,
+          "within1": 14,
+          "within5": 14
+        },
+        "0.5 - 0.8": {
+          "n": 108,
+          "median": 0.003197842676407603,
+          "p90": 0.03376596352653216,
+          "max": 0.1954001599034223,
+          "within1": 87,
+          "within5": 102
+        },
+        "0.3 - 0.5": {
+          "n": 71,
+          "median": 0.0030548323052383974,
+          "p90": 0.011694783189830638,
+          "max": 0.535558221624792,
+          "within1": 62,
+          "within5": 70
+        },
+        "< 0.3": {
+          "n": 7,
+          "median": 0.012266253830372498,
+          "p90": 0.03473103950462664,
+          "max": 0.03473103950462664,
+          "within1": 3,
+          "within5": 7
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 7,
+          "median": 0.0002568126502926482,
+          "p90": 0.0007283901833812223,
+          "max": 0.0007283901833812223,
+          "within1": 7,
+          "within5": 7
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 14,
+        "median": 0.0013353620536882271,
+        "p90": 0.004215497444028715,
+        "max": 0.004234225232502498,
+        "within1": 14,
+        "within5": 14
+      },
+      "bridgedAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 38,
+      "preGenesis": 0,
+      "onIndexedDays": 13,
+      "priced": 6,
+      "confident": 6
+    },
+    "cost": {
+      "rpc": 2764,
+      "rpcPerDay": 395,
+      "wallHours": 0.6742655555555556,
+      "wallSecondsPerDay": 346.7651428571429
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 39354,
+        "poolDays": 2604,
+        "poolStates": 2414,
+        "dailyPrices": 861
+      },
+      "bytes": 6151806.7002838645,
+      "perMonthBytes": 26364885.85835942,
+      "directoryBytes": 1232697433.4747005,
+      "pools": 1801234,
+      "tokens": 1320274
+    }
+  },
+  {
+    "chainId": 8453,
+    "chain": "base",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 482,
+        "confidentPerDay": 40,
+        "rpc": 4029,
+        "wallMinutes": 36,
+        "logs": 11237830
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 245,
+      "defillama": {
+        ">= 0.8": {
+          "n": 38,
+          "median": 0.0010311073701620987,
+          "p90": 0.0020716281794785907,
+          "max": 0.003321954122026738,
+          "within1": 38,
+          "within5": 38
+        },
+        "0.5 - 0.8": {
+          "n": 108,
+          "median": 0.0015869345973212323,
+          "p90": 0.00438252433963493,
+          "max": 0.010910320433726639,
+          "within1": 106,
+          "within5": 108
+        },
+        "0.3 - 0.5": {
+          "n": 58,
+          "median": 0.0012950088766925383,
+          "p90": 0.004966831009655781,
+          "max": 0.01178327183200012,
+          "within1": 56,
+          "within5": 58
+        },
+        "< 0.3": {
+          "n": 11,
+          "median": 0.0016094392595058515,
+          "p90": 0.0031312191846152304,
+          "max": 0.00924871959064033,
+          "within1": 11,
+          "within5": 11
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 7,
+          "median": 0.001257460979957159,
+          "p90": 0.0022018053751203803,
+          "max": 0.0022018053751203803,
+          "within1": 7,
+          "within5": 7
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 26,
+        "median": 0.0010884300469703456,
+        "p90": 0.001688005796362968,
+        "max": 0.0019078898658975163,
+        "within1": 26,
+        "within5": 26
+      },
+      "bridgedAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 28191,
+      "preGenesis": 9834,
+      "onIndexedDays": 826,
+      "priced": 160,
+      "confident": 64
+    },
+    "cost": {
+      "rpc": 4029,
+      "rpcPerDay": 576,
+      "wallHours": 0.60457,
+      "wallSecondsPerDay": 310.9217142857143
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 90285,
+        "poolDays": 7139,
+        "poolStates": 6345,
+        "dailyPrices": 3377
+      },
+      "bytes": 14766099.471908959,
+      "perMonthBytes": 63283283.45103839,
+      "directoryBytes": 15187760108.749939,
+      "pools": 20599819,
+      "tokens": 20281757
+    }
+  },
+  {
+    "chainId": 42161,
+    "chain": "arbitrum",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 87,
+        "confidentPerDay": 14,
+        "rpc": 548,
+        "wallMinutes": 6,
+        "logs": 1421875
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 259,
+      "defillama": {
+        ">= 0.8": {
+          "n": 42,
+          "median": 0.0002120391809731781,
+          "p90": 0.0008868687208798409,
+          "max": 0.0015883654034980488,
+          "within1": 42,
+          "within5": 42
+        },
+        "0.5 - 0.8": {
+          "n": 52,
+          "median": 0.0012652803210652652,
+          "p90": 0.010163395728748692,
+          "max": 0.021104965352606198,
+          "within1": 46,
+          "within5": 52
+        },
+        "0.3 - 0.5": {
+          "n": 105,
+          "median": 0.0018209175095003083,
+          "p90": 0.009954088116074677,
+          "max": 0.1341695226657298,
+          "within1": 95,
+          "within5": 102
+        },
+        "< 0.3": {
+          "n": 15,
+          "median": 0.004065967566788897,
+          "p90": 0.03139975397085404,
+          "max": 0.04570534082241129,
+          "within1": 10,
+          "within5": 15
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 7,
+          "median": 0.00039984445138974145,
+          "p90": 0.0006611993376688385,
+          "max": 0.0006611993376688385,
+          "within1": 7,
+          "within5": 7
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 42,
+        "median": 0.0004050974015129549,
+        "p90": 0.0013297123350679563,
+        "max": 0.0025127234735773385,
+        "within1": 42,
+        "within5": 42
+      },
+      "bridgedAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 8831,
+      "preGenesis": 0,
+      "onIndexedDays": 599,
+      "priced": 43,
+      "confident": 35
+    },
+    "cost": {
+      "rpc": 548,
+      "rpcPerDay": 78,
+      "wallHours": 0.09728305555555555,
+      "wallSecondsPerDay": 50.031285714285715
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 17743,
+        "poolDays": 1380,
+        "poolStates": 1225,
+        "dailyPrices": 609
+      },
+      "bytes": 2880807.8416460846,
+      "perMonthBytes": 12346319.321340363,
+      "directoryBytes": 71930716.42031357,
+      "pools": 106852,
+      "tokens": 72640
+    }
+  },
+  {
+    "chainId": 80094,
+    "chain": "berachain",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 9,
+        "confidentPerDay": 4,
+        "rpc": 111,
+        "wallMinutes": 1,
+        "logs": 142882
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 65,
+      "defillama": {
+        ">= 0.8": {
+          "n": 28,
+          "median": 0.001271880759816213,
+          "p90": 0.0032491069376842097,
+          "max": 0.00420921523229556,
+          "within1": 28,
+          "within5": 28
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 10,
+          "median": 0.0026874306334060405,
+          "p90": 0.006714657732495244,
+          "max": 0.006714657732495244,
+          "within1": 10,
+          "within5": 10
+        },
+        "< 0.3": {
+          "n": 24,
+          "median": 0.0020548290720451834,
+          "p90": 0.013052730918527211,
+          "max": 0.015253726265245238,
+          "within1": 20,
+          "within5": 24
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "bridgedAnchors": {
+        "n": 28,
+        "median": 0.0009747548589393307,
+        "p90": 0.0019222248385679652,
+        "max": 0.0038827219401933455,
+        "within1": 28,
+        "within5": 28
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 138,
+      "preGenesis": 0,
+      "onIndexedDays": 46,
+      "priced": 10,
+      "confident": 6
+    },
+    "cost": {
+      "rpc": 111,
+      "rpcPerDay": 16,
+      "wallHours": 0.02297,
+      "wallSecondsPerDay": 11.813142857142855
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 1930,
+        "poolDays": 111,
+        "poolStates": 103,
+        "dailyPrices": 65
+      },
+      "bytes": 302605.5337910861,
+      "perMonthBytes": 1296880.8591046548,
+      "directoryBytes": 3285193.7171304813,
+      "pools": 4849,
+      "tokens": 3396
+    }
+  },
+  {
+    "chainId": 747474,
+    "chain": "katana",
+    "indexed": {
+      "days": 7,
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "coverage": [
+      {
+        "month": "2026-11",
+        "days": 7,
+        "pricedPerDay": 9,
+        "confidentPerDay": 6,
+        "rpc": 139,
+        "wallMinutes": 1,
+        "logs": 18522
+      }
+    ],
+    "accuracy": {
+      "sampledDays": 7,
+      "tokenDays": 62,
+      "defillama": {
+        ">= 0.8": {
+          "n": 28,
+          "median": 0.0011831879115560828,
+          "p90": 0.00470066407749159,
+          "max": 0.004901885892065749,
+          "within1": 28,
+          "within5": 28
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 14,
+          "median": 0.0021400500528661603,
+          "p90": 0.003931635080331897,
+          "max": 0.004325718427219405,
+          "within1": 14,
+          "within5": 14
+        },
+        "< 0.3": {
+          "n": 6,
+          "median": 0.001028322840896545,
+          "p90": 0.002804868963473983,
+          "max": 0.002804868963473983,
+          "within1": 6,
+          "within5": 6
+        }
+      },
+      "coingecko": {
+        ">= 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.5 - 0.8": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "0.3 - 0.5": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        },
+        "< 0.3": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "within1": 0,
+          "within5": 0
+        }
+      },
+      "chainlinkAnchors": {
+        "n": 28,
+        "median": 0.0011734738983345538,
+        "p90": 0.004047534815305287,
+        "max": 0.0051432594878185744,
+        "within1": 28,
+        "within5": 28
+      },
+      "bridgedAnchors": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "grossDisagreements": 0
+    },
+    "blocked": {
+      "targets": 0,
+      "onIndexedDays": 0,
+      "priced": 0,
+      "confident": 0,
+      "assetsConfident": 0
+    },
+    "queue": {
+      "rows": 1046,
+      "preGenesis": 0,
+      "onIndexedDays": 172,
+      "priced": 28,
+      "confident": 22
+    },
+    "cost": {
+      "rpc": 139,
+      "rpcPerDay": 20,
+      "wallHours": 0.01241,
+      "wallSecondsPerDay": 6.382285714285715
+    },
+    "storage": {
+      "rows": {
+        "hourlyBars": 731,
+        "poolDays": 55,
+        "poolStates": 54,
+        "dailyPrices": 62
+      },
+      "bytes": 128712.017836646,
+      "perMonthBytes": 551622.9335856257,
+      "directoryBytes": 37512.627424557824,
+      "pools": 41,
+      "tokens": 75
+    }
+  }
+]
