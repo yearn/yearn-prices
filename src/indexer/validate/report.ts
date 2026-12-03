@@ -43,7 +43,7 @@ interface Observation {
   endpoint: string
 }
 
-type LlamaCache = Record<string, Observation | null>
+export type LlamaCache = Record<string, Observation | null>
 
 /**
  * Fetches DeFiLlama closes for token/day pairs through /batchHistorical with
@@ -58,13 +58,39 @@ export async function fetchDefiLlamaCloses(
 ): Promise<{ cache: LlamaCache; failedBatches: number; requests: number }> {
   const chain = CHAIN_ID_TO_NAME[chainId as keyof typeof CHAIN_ID_TO_NAME]
   const cache: LlamaCache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {}
+  const result = await fetchDefiLlamaBatches(
+    requests.map((request) => ({ coin: `${chain}:${request.token}`, timestamp: request.timestamp })),
+    cache,
+    (coin, timestamp) => `${coin.slice(coin.indexOf(':') + 1)}:${timestamp}`,
+    cachePath
+  )
+  return { cache, ...result }
+}
+
+/**
+ * The same batched fetch keyed by full DeFiLlama coin ids (`coingecko:<id>`,
+ * `<chain>:<token>`). Cache keys are `<coin>:<timestamp>`.
+ */
+export async function fetchDefiLlamaCoins(
+  requests: Array<{ coin: string; timestamp: number }>,
+  cachePath: string
+): Promise<{ cache: LlamaCache; failedBatches: number; requests: number }> {
+  const cache: LlamaCache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {}
+  const result = await fetchDefiLlamaBatches(requests, cache, (coin, timestamp) => `${coin}:${timestamp}`, cachePath)
+  return { cache, ...result }
+}
+
+async function fetchDefiLlamaBatches(
+  requests: Array<{ coin: string; timestamp: number }>,
+  cache: LlamaCache,
+  keyOf: (coin: string, timestamp: number) => string,
+  cachePath: string
+): Promise<{ failedBatches: number; requests: number }> {
   const grouped: Record<string, number[]> = {}
   for (const request of requests) {
-    const key = `${request.token}:${request.timestamp}`
-    if (key in cache) continue
-    const coin = `${chain}:${request.token}`
-    grouped[coin] ??= []
-    if (!grouped[coin].includes(request.timestamp)) grouped[coin].push(request.timestamp)
+    if (keyOf(request.coin, request.timestamp) in cache) continue
+    grouped[request.coin] ??= []
+    if (!grouped[request.coin].includes(request.timestamp)) grouped[request.coin].push(request.timestamp)
   }
   const payloads = buildDefiLlamaPayloads(grouped, Math.floor(Date.now() / 1000), false)
   const client = createOfflineDefiLlamaClient(1)
@@ -78,21 +104,20 @@ export async function fetchDefiLlamaCloses(
       continue
     }
     for (const [coin, timestamps] of Object.entries(payload)) {
-      const token = coin.slice(coin.indexOf(':') + 1)
       const matched = matchPricesToRequests(timestamps, response.coins[coin]?.prices ?? [])
       for (const timestamp of timestamps) {
         const sample = matched.get(timestamp)
-        cache[`${token}:${timestamp}`] = sample
+        cache[keyOf(coin, timestamp)] = sample
           ? { price: sample.price, observedAt: sample.timestamp, endpoint: '/batchHistorical' }
           : null
       }
     }
     writeFileSync(cachePath, JSON.stringify(cache))
   }
-  return { cache, failedBatches, requests: payloads.length }
+  return { failedBatches, requests: payloads.length }
 }
 
-function errorStats(errors: number[]): {
+export function errorStats(errors: number[]): {
   n: number
   median: number | null
   p90: number | null
@@ -112,9 +137,9 @@ function errorStats(errors: number[]): {
   }
 }
 
-const pct = (value: number | null | undefined, digits = 2) =>
+export const pct = (value: number | null | undefined, digits = 2) =>
   value === null || value === undefined ? 'n/a' : `${(value * 100).toFixed(digits)}%`
-const usd = (value: number | null | undefined) =>
+export const usd = (value: number | null | undefined) =>
   value === null || value === undefined
     ? 'n/a'
     : value >= 1e6
