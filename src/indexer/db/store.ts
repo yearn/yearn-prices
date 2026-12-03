@@ -660,4 +660,121 @@ export class IndexerStore {
       dailyPrices: Number(row.prices ?? 0)
     }
   }
+  /** Per-month coverage and cost from the stored day stats (completed days only). */
+  async monthlyCoverage(
+    chainId: number
+  ): Promise<
+    Array<{ month: string; days: number; priced: number; confident: number; rpc: number; ms: number; logs: number }>
+  > {
+    const result = await executeSql<Record<string, string>>(
+      this.connection,
+      sql`SELECT to_char(day, 'YYYY-MM') AS month, count(*)::text AS days,
+            avg(COALESCE((stats->>'pricedTokens')::int, 0))::text AS priced,
+            avg(COALESCE((stats->>'confidentTokens')::int, 0))::text AS confident,
+            sum(COALESCE((stats->'rpc'->>'total')::bigint, 0))::text AS rpc,
+            sum((SELECT COALESCE(sum(value::numeric), 0) FROM jsonb_each_text(COALESCE(stats->'ms', '{}'::jsonb))))::text AS ms,
+            sum(COALESCE((stats->>'logs')::bigint, 0))::text AS logs
+          FROM dex.days WHERE chain_id = ${chainId} AND completed_at IS NOT NULL
+          GROUP BY 1 ORDER BY 1`
+    )
+    return result.rows.map((row) => ({
+      month: row.month,
+      days: Number(row.days),
+      priced: Number(row.priced),
+      confident: Number(row.confident),
+      rpc: Number(row.rpc),
+      ms: Number(row.ms),
+      logs: Number(row.logs)
+    }))
+  }
+
+  /** Completed day indexes (epoch days) for a chain. */
+  async completedDays(chainId: number): Promise<number[]> {
+    const result = await executeSql<{ d: string }>(
+      this.connection,
+      sql`SELECT (extract(epoch FROM day) / 86400)::int::text AS d FROM dex.days
+          WHERE chain_id = ${chainId} AND completed_at IS NOT NULL ORDER BY day`
+    )
+    return result.rows.map((row) => Number(row.d))
+  }
+
+  /** Stored close (price, confidence) for each (token, epoch day) key that has one. */
+  async closesAt(
+    chainId: number,
+    keys: Array<[string, number]>
+  ): Promise<Map<string, { price: number; confidence: number }>> {
+    const found = new Map<string, { price: number; confidence: number }>()
+    for (const batch of chunk(keys, LOOKUP_CHUNK)) {
+      const values = sql.join(
+        batch.map(([token, day]) => sql`(${token.toLowerCase()}::text, ${day}::int)`),
+        sql`, `
+      )
+      const result = await executeSql<{ address: string; day: number; price: number; confidence: number }>(
+        this.connection,
+        sql`WITH k(address, day) AS (VALUES ${values})
+            SELECT k.address, k.day, d.price, d.confidence FROM k
+            JOIN dex.tokens t ON t.chain_id = ${chainId} AND t.address = k.address
+            JOIN dex.daily_prices d ON d.token = t.id AND d.day = k.day`
+      )
+      for (const row of result.rows)
+        found.set(`${row.address}:${row.day}`, { price: Number(row.price), confidence: Number(row.confidence) })
+    }
+    return found
+  }
+
+  /** One day's anchors plus its deepest DEX-priced tokens, for sampled accuracy checks. */
+  async sampleDay(
+    chainId: number,
+    day: number,
+    top: number
+  ): Promise<
+    Array<{
+      token: string
+      symbol: string | null
+      price: number
+      confidence: number
+      method: PriceMethod
+      dexPrice: number | null
+      liquidityUsd: number | null
+    }>
+  > {
+    const result = await executeSql<{
+      address: string
+      symbol: string | null
+      price: number
+      confidence: number
+      method: number
+      dex_price: number | null
+      liquidity_usd: number | null
+    }>(
+      this.connection,
+      sql`(SELECT t.address, t.symbol, d.price, d.confidence, d.method, d.dex_price, d.liquidity_usd
+             FROM dex.daily_prices d JOIN dex.tokens t ON t.id = d.token
+            WHERE t.chain_id = ${chainId} AND d.day = ${day} AND d.method IN (1, 2)
+            ORDER BY d.liquidity_usd DESC NULLS LAST LIMIT ${top})
+          UNION ALL
+          (SELECT t.address, t.symbol, d.price, d.confidence, d.method, d.dex_price, d.liquidity_usd
+             FROM dex.daily_prices d JOIN dex.tokens t ON t.id = d.token
+            WHERE t.chain_id = ${chainId} AND d.day = ${day} AND d.method IN (0, 3))`
+    )
+    return result.rows.map((row) => ({
+      token: row.address,
+      symbol: row.symbol,
+      price: Number(row.price),
+      confidence: Number(row.confidence),
+      method: PRICE_METHODS[row.method],
+      dexPrice: row.dex_price === null ? null : Number(row.dex_price),
+      liquidityUsd: row.liquidity_usd === null ? null : Number(row.liquidity_usd)
+    }))
+  }
+
+  /** Pools and tokens a chain holds (one-time discovery tables). */
+  async chainDirectory(chainId: number): Promise<{ pools: number; tokens: number }> {
+    const result = await executeSql<{ pools: string; tokens: string }>(
+      this.connection,
+      sql`SELECT (SELECT count(*) FROM dex.pools WHERE chain_id = ${chainId})::text AS pools,
+                 (SELECT count(*) FROM dex.tokens WHERE chain_id = ${chainId})::text AS tokens`
+    )
+    return { pools: Number(result.rows[0]?.pools ?? 0), tokens: Number(result.rows[0]?.tokens ?? 0) }
+  }
 }

@@ -17,6 +17,8 @@ Commands:
   discover                 Discover pools from every configured factory/registry up to the head block
   run --from D --to D      Process UTC days D..D (inclusive, YYYY-MM-DD) in order; skips completed days
   validate ...             Build the validation report (see src/indexer/validate/report.ts)
+  report [--chains 1,250] [--queue file] [--sample-every 7] [--top 30]
+                           Final backfill report data (see src/indexer/validate/backfill-report.ts)
   status                   Pool counts, processed days and table sizes
   chains                   Print every configured chain and source (address, first block, citation) as markdown
 
@@ -106,6 +108,11 @@ async function main(): Promise<void> {
     if (command === 'validate') {
       const { runValidation } = await import('./validate/report')
       await runValidation(store, chainId, flags)
+      return
+    }
+    if (command === 'report') {
+      const { runBackfillReport } = await import('./validate/backfill-report')
+      await runBackfillReport(store, flags)
       return
     }
     if (command === 'status') {
