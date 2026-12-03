@@ -45,12 +45,15 @@ Method:
 | Gnosis (100) | 53 | 53 | 53 | 0 | – |
 | Berachain (80094) | 46 | 46 | 46 | 0 | – |
 | Robinhood (4663) | 13 | 13 | 13 | 0 | – |
+| Fantom (250), 2021-01-01 → 2023-07-05 | 351 | 309 | 351 | **42** | – |
 
 The source was queried for every unpriced root (1,457 queries). It
 returns correct closes for traded tokens: for example, on Sonic on 2025-01-25,
 USDC.e at $0.99999 and wS at $0.539, both at confidence 1.0.
 
-**The indexer prices no additional open row on these days.**
+**On recent days, the indexer prices no additional open row on any chain.**
+On Fantom's older history, it prices every remaining row before Multichain's
+collapse (see below).
 
 - **The rows it can price are already priced.** Mainnet's milestone 2
   validation priced about 1,400 tokens a day. On Base, 160 of the 793 open rows
@@ -62,14 +65,31 @@ USDC.e at $0.99999 and wS at $0.539, both at confidence 1.0.
   lower threshold would add at most those 3.
 - **Of the 135 mainnet tokens still unpriced,** 33 appear in an indexed pool, 2
   ever get an indexer price and 1 reaches 0.5.
-- **Many open rows predate their chain.** 2,482 of Sonic's 2,749 rows are
-  before Sonic's genesis (December 2024), and 8,019 of Base's are in 2021–2022,
-  before Base launched. No source can price them.
+- **Many open rows predate their chain.** 2,448 of Sonic's 2,749 rows are
+  before its first block (2024-12-01), and 9,834 of Base's 28,191 are before
+  its first block (2023-06-15). No source can price them.
 
-The windows here are recent, where DeFiLlama coverage is best. Most of the open
-queue is older: mainnet has 155,802 rows, and 101,652 of them fall in
-2024–2025. The milestone 5 report repeats this replay on Fantom's backfilled
-history (2021 onward), the first long history the indexer has.
+The windows above are recent, where DeFiLlama coverage is best. Most of the
+open queue is older: mainnet has 155,802 rows, and 101,652 of them fall in
+2024–2025.
+
+### Fantom history
+
+Fantom is the one long history the indexer has (2021 onward, on dRPC):
+
+- **Before 2023-07-06**, 351 open rows fall on indexed days. 309 are priced
+  without the indexer, and the indexer prices the other 42 (4 tokens):
+  - 39 rows of fBEETS, through WFTM at $1.31 on 2022-03-19 and $0.46 on
+    2023-02-27, in line with FTM's market price on those dates;
+  - fUSDT at $1.0005, BOO at $1.35, and one Curve LP token through its reserves.
+- **After 2023-07-06** the indexer has no Fantom prices, so it cannot gain a
+  row. The first replay showed 287 more rows there, but those prices were
+  wrong. Fantom has no Chainlink feeds, and its anchors were Multichain-bridged
+  USDC, fUSDT, DAI, WETH and WBTC carrying mainnet prices. These kept their
+  mainnet value after the bridge was drained, although the tokens had depegged
+  by 20–105%. Bridged anchors now take an end date, and Fantom's end on
+  2023-07-06 (milestone 3, `b0fba37`). The table above uses the corrected
+  data.
 
 ## Caveats
 
