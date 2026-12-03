@@ -7,6 +7,11 @@ writes a daily close per token with a confidence score.
 The numbers come from `bun run indexer report` (`docs/indexer/report-data.json`)
 and the read-only replays of milestone 4 (`docs/indexer/milestone-4.md`).
 
+**Milestone 5 is partial.** Only 2 of the 11 indexed chains have full history:
+Fantom and Sonic, both on dRPC. Mainnet has 37 days and the other eight chains
+have 7-day test windows, because their only RPC is the live Worker's Tenderly
+key. The conclusions below are limited by that.
+
 ## Recommendation
 
 **Do not switch the indexer on as a default source yet.** Merge it as the
@@ -154,16 +159,58 @@ liquidity, which peaked in early 2025.
 
 ## The 51 blocked assets
 
-The blocked-asset inventory holds 2,083 open targets for 51 assets: 1,841 on
-mainnet and 242 on Polygon. Only 244 of them fall on indexed days:
+The 51 assets come from `docs/historical-pricing/coverage-snapshot.md`, which
+leaves out pools and wrappers blocked only by an underlying. They are therefore
+mostly base tokens: synths, Iron Bank currencies, lockers, BTC wrappers and
+small stablecoins.
+
+### Open targets
+
+`blocked-asset-targets.json` holds 2,083 open targets (asset-days). Only 14 of
+the 51 assets have any:
+
+| Asset | Chain | Open targets |
+|---|---|---:|
+| sBTC | Ethereum | 1,276 |
+| yPRISMA | Ethereum | 248 |
+| Bridged WETH `0x7ceb…f619` | Polygon | 242 |
+| USDaf | Ethereum | 72 |
+| HBTC | Ethereum | 55 |
+| Surge USDf-aGHO | Ethereum | 52 |
+| yCRV | Ethereum | 31 |
+| pxETH | Ethereum | 23 |
+| sUSD | Ethereum | 23 |
+| mUSD | Ethereum | 22 |
+| sdYFI | Ethereum | 19 |
+| upYFI | Ethereum | 9 |
+| JPEG | Ethereum | 8 |
+| dYFI | Ethereum | 3 |
+| **Total** | | **2,083** |
+
+sBTC's 1,276 targets by year: 2021: 241, 2022: 237, 2023: 257, 2024: 62,
+2025: 323, 2026: 156.
+
+### What the indexer prices
+
+Only 244 of the 2,083 targets fall on days the local database has indexed:
 
 - **Mainnet:** 240 targets on indexed days. The indexer prices 61, and 26 at
   confidence ≥ 0.5. Those 26 cover 2 assets.
 - **Polygon:** 4 targets on indexed days, all priced at ≥ 0.5 (1 asset).
 
-So the indexer prices **3 of the 51 assets** at ≥ 0.5 on the days it has. Most
-of the 51 are vault shares and LP tokens that no DEX lists. The milestone 1
-report covers them asset by asset.
+So the indexer prices **3 of the 51 assets** at ≥ 0.5 on the days it has.
+**The other 1,839 targets fall on days that are not indexed**, so that figure
+says little about the rest.
+
+Milestone 1 also indexed mainnet windows that the current database no longer
+holds; milestone 2 rebuilt the schema. They show how the main asset fares:
+sBTC was priced at ≥ 0.5 on
+
+- 31 of 31 targets in May 2021;
+- 10 of 11 in June 2024;
+- 0 of 17 in November 2026, where its pools had thinned to about $124k.
+
+`docs/indexer/validation.md` covers each asset.
 
 ## The full open repair queue (222,481 rows)
 
