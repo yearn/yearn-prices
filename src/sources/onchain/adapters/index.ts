@@ -7,6 +7,7 @@ import { compoundAdapter } from './compound'
 import { compoundV3WrapperAdapter } from './compound-v3-wrapper'
 import { curveAdapter } from './curve'
 import { curveOracleAdapter } from './curve-oracle'
+import { curveSwapQuoteAdapter } from './curve-swap-quote'
 import { erc4626Adapter } from './erc4626'
 import { gammaAdapter } from './gamma'
 import { nativeShareAdapter } from './native-share'
@@ -25,6 +26,7 @@ export function createOnchainPriceAdapters(options: OnchainAdapterOptions): Plan
   return [
     yip88LiquidLockerAdapter(options),
     curveOracleAdapter(options),
+    curveSwapQuoteAdapter(options),
     gammaAdapter(options),
     nativeShareAdapter(options),
     compoundV3WrapperAdapter(options),

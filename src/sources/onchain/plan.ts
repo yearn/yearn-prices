@@ -18,6 +18,8 @@ export interface PricePlan {
 
 export interface PlannedPriceAdapter extends RecursivePriceAdapter {
   discover(target: RecursivePriceTarget): Promise<PricePlan | null>
+  /** No other adapter can price a token this one matches, so the graph stops probing. */
+  exclusive?: boolean
 }
 
 /** Keep request-path recursion and offline graph pricing on identical math. */
