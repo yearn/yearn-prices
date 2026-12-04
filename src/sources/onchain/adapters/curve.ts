@@ -62,7 +62,7 @@ export const coinIntAbi = parseAbi([
   'function balances(int128) view returns (uint256)'
 ])
 const getDyUintAbi = parseAbi(['function get_dy(uint256,uint256,uint256) view returns (uint256)'])
-const getDyIntAbi = parseAbi(['function get_dy(int128,int128,uint256) view returns (uint256)'])
+export const getDyIntAbi = parseAbi(['function get_dy(int128,int128,uint256) view returns (uint256)'])
 
 interface CurveCoin {
   address: string

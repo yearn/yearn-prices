@@ -198,6 +198,7 @@ export async function resolveHistoricalGraph(options: {
           }
           node.routes.push(route)
           plans.set(route, { plan, adapter })
+          if (adapter.exclusive) break
         } catch (error) {
           node.attempts.push({ adapter: adapter.name, reason: classifyError(error), error: String(error) })
         }

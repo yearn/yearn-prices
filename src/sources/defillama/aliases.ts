@@ -28,6 +28,7 @@ const OPTIMISM_TOKEN_LIST_REFERENCE =
 const ABRACADABRA_OMNICHAIN_MIM_REFERENCE = 'https://dev.abracadabra.money/token-related/omnichain-mim'
 const COINGECKO_OPTIMISM_MIM_REFERENCE =
   'https://api.coingecko.com/api/v3/coins/optimistic-ethereum/contract/0xb153fb3d196a8eb25522705560ac152eeec57901'
+const POLYGON_ETHER_PREDICATE_REFERENCE = 'https://etherscan.io/address/0x8484ef722627bf18ca5ae6bcf031c23e6e922b30'
 
 function optimismAlias(
   input: Pick<DefiLlamaCoinGeckoAlias, 'token' | 'identifier' | 'rationale'>
@@ -96,6 +97,17 @@ const ALIASES: readonly DefiLlamaCoinGeckoAlias[] = [
     rationale:
       "Abracadabra identifies the Optimism contract as omnichain MIM, DeFiLlama does not serve CoinGecko's Optimism-specific id, so the canonical MIM market is used after a direct contract miss.",
     references: [OPTIMISM_TOKEN_LIST_REFERENCE, ABRACADABRA_OMNICHAIN_MIM_REFERENCE, COINGECKO_OPTIMISM_MIM_REFERENCE]
+  },
+  {
+    chain: 'polygon',
+    token: normalizeTokenAddress('0x7ceb23fd6bc0add59e62ac25578270cff1b9f619'),
+    identifier: 'coingecko:weth',
+    kind: 'coingecko-alias',
+    bridgeIssuer: 'Polygon PoS bridge',
+    assumption: 'provider-identifier-alias-after-direct-market-miss',
+    rationale:
+      'Polygon WETH is minted by the PoS bridge one-for-one against Ether locked on Ethereum; use the WETH CoinGecko market only after a direct contract lookup misses.',
+    references: [POLYGON_ETHER_PREDICATE_REFERENCE]
   },
   fantomProxy({
     token: normalizeTokenAddress('0x04068da6c83afcfa0e13ba15a6696662335d5b75'),

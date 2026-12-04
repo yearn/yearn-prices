@@ -1,12 +1,15 @@
 import { getBatchHistoricalPrices, type QueryExecutor } from '../../src/db/queries'
 import type { RecursivePriceTarget, ResolvedPricePath } from '../../src/sources/onchain/types'
+import { SOURCE_PRIORITY } from '../../src/types'
 import { chunk } from '../../src/utils'
 import { chainIdToName } from '../../src/utils/chains'
 
 const key = (target: RecursivePriceTarget) => target.chainId + ':' + target.token.toLowerCase() + ':' + target.timestamp
 
 /** Existing rows are accepted database prices. Their EOD storage key is not
- * represented as a newly observed provider timestamp; that limitation is explicit. */
+ * represented as a newly observed provider timestamp; that limitation is explicit.
+ * Rows from retired sources are skipped: graph validation refuses them as inputs,
+ * so a current source has to price the token instead. */
 export function storedHistoricalPrices(
   pool: QueryExecutor,
   options: {
@@ -46,7 +49,7 @@ export function storedHistoricalPrices(
           )
           cache.set(
             key(target),
-            row && Number.isFinite(row.price) && row.price > 0
+            row && SOURCE_PRIORITY.includes(row.source) && Number.isFinite(row.price) && row.price > 0
               ? {
                   chainId: target.chainId,
                   token: target.token,
