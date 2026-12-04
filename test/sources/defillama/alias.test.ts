@@ -175,6 +175,16 @@ describe('createDefiLlamaAliasHistoricalSource', () => {
     })
   })
 
+  it('prices Polygon bridged WETH through the WETH market', async () => {
+    const defiLlama = client({ 'coingecko:weth': { price: 2_500, timestamp: TIMESTAMP } })
+    const source = createDefiLlamaAliasHistoricalSource(defiLlama)
+
+    const price = await source.getHistoricalPrice(137, '0x7ceB23fD6bC0adD59E62aC25578270cFf1b9f619', TIMESTAMP)
+
+    expect(price?.price).toBe(2_500)
+    expect(defiLlama.getHistorical).toHaveBeenCalledWith(TIMESTAMP, ['coingecko:weth'], '6h')
+  })
+
   it('throws when searchWidth cannot be parsed', () => {
     expect(() => createDefiLlamaAliasHistoricalSource(client({}), 'nope')).toThrow(/Invalid DeFiLlama searchWidth/)
   })

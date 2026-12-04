@@ -43,6 +43,19 @@ function fixture(edges: Record<number, number[]>, derive?: PricePlan['derive']) 
 }
 
 describe('historical price graph', () => {
+  it('stops probing adapters once an exclusive one matches', async () => {
+    const { adapter } = fixture({ 1: [5] })
+    const generic = fixture({})
+    const result = await resolveHistoricalGraph({
+      roots: [t(1)],
+      market: async (target) => (id(target) === 5 ? price(target) : null),
+      prefetch: async () => {},
+      adapters: () => [{ ...adapter, exclusive: true }, generic.adapter]
+    })
+    expect(result.nodes[0].path?.priceUsd).toBe(2)
+    expect(generic.discover).not.toHaveBeenCalled()
+  })
+
   it('discovers every sibling despite a missing leaf and shares nested state across roots', async () => {
     const { adapter, discover } = fixture({ 1: [3, 4], 2: [3], 3: [5] })
     const frontiers: number[][] = []
