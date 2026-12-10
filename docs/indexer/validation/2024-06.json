@@ -1,0 +1,1673 @@
+{
+  "window": {
+    "from": "2024-06-01",
+    "to": "2024-06-30",
+    "days": 30
+  },
+  "generatedAt": "2026-12-01T22:38:23.437Z",
+  "targetsSnapshotAt": "2026-12-01T20:24:37.817Z",
+  "defillama": {
+    "batchRequests": 67,
+    "failedBatches": 0
+  },
+  "majors": [
+    {
+      "symbol": "WETH",
+      "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.0007974033971168693,
+        "p90": 0.001660814931653265,
+        "max": 0.0023977348623666073,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.000550462249527206,
+        "p90": 0.0024425133305965296,
+        "max": 0.00280526793590985,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "WBTC",
+      "token": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.001032599758395425,
+        "p90": 0.002453878717328717,
+        "max": 0.002839029052040365,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.000955212145276163,
+        "p90": 0.0020136611403873683,
+        "max": 0.005383155114649818,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "USDC",
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.00043022053527785875,
+        "p90": 0.001267786505230739,
+        "max": 0.001649538982459564,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.0002891600677578099,
+        "p90": 0.0006230089570727904,
+        "max": 0.0008860491178339647,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "USDT",
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.000574947872666931,
+        "p90": 0.0013188674311220838,
+        "max": 0.001905501863274206,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.0005729387019470789,
+        "p90": 0.0011764593067637996,
+        "max": 0.0017846986040871426,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "DAI",
+      "token": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.00043422215176175394,
+        "p90": 0.0011792653788447183,
+        "max": 0.0017384787299079552,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.0002460158314123162,
+        "p90": 0.0005571799239083575,
+        "max": 0.000716732565983369,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "CRV",
+      "token": "0xd533a949740bb3306d119cc777fa900ba034cd52",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.0008730934518644817,
+        "p90": 0.0019640800256270907,
+        "max": 0.007909094217338875,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.0018727857694481598,
+        "p90": 0.006444449778805428,
+        "max": 0.010387308537100015,
+        "within1": 29,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "YFI",
+      "token": "0x0bc529c00c6401aef6d220be8c6ea1667f6ad93e",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.0023943036233278203,
+        "p90": 0.006015593510425354,
+        "max": 0.006316742919536544,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.0034249267543337014,
+        "p90": 0.004979728350783641,
+        "max": 0.006779702518977415,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "CVX",
+      "token": "0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.005893293923996956,
+        "p90": 0.009947822576587662,
+        "max": 0.017820453467962016,
+        "within1": 28,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.005827204532613761,
+        "p90": 0.01267214358874158,
+        "max": 0.02794322938536853,
+        "within1": 24,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "LINK",
+      "token": "0x514910771af9ca656af840dff83e8264ecf986ca",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.002074804012125897,
+        "p90": 0.0036490884451783057,
+        "max": 0.004007086826384176,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    },
+    {
+      "symbol": "UNI",
+      "token": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.001572175831109912,
+        "p90": 0.003244254367136712,
+        "max": 0.003942220168448252,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    },
+    {
+      "symbol": "AAVE",
+      "token": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.0025899696384750204,
+        "p90": 0.005109077950339103,
+        "max": 0.006972764392467412,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    },
+    {
+      "symbol": "MKR",
+      "token": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.001528345568224454,
+        "p90": 0.003342070191646229,
+        "max": 0.0038688041292122,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    },
+    {
+      "symbol": "LDO",
+      "token": "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.0022113891326904778,
+        "p90": 0.004829202085569584,
+        "max": 0.005921791945026067,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    },
+    {
+      "symbol": "stETH",
+      "token": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.00046892142163867945,
+        "p90": 0.0011892400465012276,
+        "max": 0.001965594417505656,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.0010261668752760134,
+        "p90": 0.0030536879737415035,
+        "max": 0.00393945059180556,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "FRAX",
+      "token": "0x853d955acef822db058eb8505911ed77f175b99e",
+      "anchored": true,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.0003551469098901361,
+        "p90": 0.001048221691911655,
+        "max": 0.0029542386625009964,
+        "within1": 30,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 30,
+        "median": 0.00017736155644387797,
+        "p90": 0.00046747693422943826,
+        "max": 0.0006755164386554879,
+        "within1": 30,
+        "within5": 30
+      }
+    },
+    {
+      "symbol": "BAL",
+      "token": "0xba100000625a3754423978a60c9317c58a424e3d",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.00435903755566136,
+        "p90": 0.008647995134605013,
+        "max": 0.011580579673408087,
+        "within1": 28,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    },
+    {
+      "symbol": "SNX",
+      "token": "0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.0028686259108430257,
+        "p90": 0.007750835564484082,
+        "max": 0.01080627498157094,
+        "within1": 29,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    },
+    {
+      "symbol": "FXS",
+      "token": "0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0",
+      "anchored": false,
+      "covered": 30,
+      "vsLlama": {
+        "n": 30,
+        "median": 0.006154045568951272,
+        "p90": 0.013159168752845618,
+        "max": 0.01898166240490662,
+        "within1": 20,
+        "within5": 30
+      },
+      "vsChainlink": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      }
+    }
+  ],
+  "broad": {
+    "tokens": 150,
+    "byConfidence": {
+      ">= 0.8": {
+        "n": 1014,
+        "median": 0.0014297871599814327,
+        "p90": 0.005985316227165138,
+        "max": 21.15077554612883,
+        "within1": 974,
+        "within5": 1012
+      },
+      "0.5 - 0.8": {
+        "n": 2695,
+        "median": 0.0032599537999880024,
+        "p90": 0.017868336375821414,
+        "max": 107.71290554815837,
+        "within1": 2195,
+        "within5": 2670
+      },
+      "0.3 - 0.5": {
+        "n": 391,
+        "median": 0.003504894445138129,
+        "p90": 0.018338544545472346,
+        "max": 0.06086419432914558,
+        "within1": 316,
+        "within5": 387
+      },
+      "< 0.3": {
+        "n": 188,
+        "median": 0.018958565386038906,
+        "p90": 0.10884125287293378,
+        "max": 111.0096920613601,
+        "within1": 73,
+        "within5": 139
+      }
+    },
+    "worst": [
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-30",
+        "error": 111.0096920613601,
+        "confidence": 0.2632,
+        "liquidity": 4550639.80697695
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-27",
+        "error": 108.76535950698921,
+        "confidence": 0.2632,
+        "liquidity": 4560383.798821402
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-22",
+        "error": 107.71290554815837,
+        "confidence": 0.5773,
+        "liquidity": 4629094.08832238
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-20",
+        "error": 107.63013810503375,
+        "confidence": 0.2639,
+        "liquidity": 4651470.809849727
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-12",
+        "error": 107.08243845098124,
+        "confidence": 0.2644,
+        "liquidity": 4714330.6193524245
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-18",
+        "error": 106.80687935874793,
+        "confidence": 0.2636,
+        "liquidity": 4607090.840130747
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-19",
+        "error": 106.52593585959086,
+        "confidence": 0.2643,
+        "liquidity": 4708714.386885304
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-29",
+        "error": 106.43072412558321,
+        "confidence": 0.2625,
+        "liquidity": 4465741.971622194
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-23",
+        "error": 106.03947562715842,
+        "confidence": 0.5757,
+        "liquidity": 4527061.971944474
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-28",
+        "error": 105.63207708523333,
+        "confidence": 0.5746,
+        "liquidity": 4466762.8275888935
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-21",
+        "error": 105.46533967642212,
+        "confidence": 0.2639,
+        "liquidity": 4656362.99925289
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-26",
+        "error": 104.95332719521436,
+        "confidence": 0.2625,
+        "liquidity": 4458403.578183279
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-25",
+        "error": 104.81482381894254,
+        "confidence": 0.2627,
+        "liquidity": 4496282.671311391
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-16",
+        "error": 104.61049198046922,
+        "confidence": 0.2649,
+        "liquidity": 4793727.184436137
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-11",
+        "error": 103.23022250005626,
+        "confidence": 0.5774,
+        "liquidity": 4633919.699196621
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-24",
+        "error": 103.06583934076924,
+        "confidence": 0.2624,
+        "liquidity": 4444827.3860295825
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-15",
+        "error": 102.94180741406096,
+        "confidence": 0.2644,
+        "liquidity": 4720373.136585652
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-17",
+        "error": 102.46552908892069,
+        "confidence": 0.2638,
+        "liquidity": 4643235.103263071
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-13",
+        "error": 100.76627297039852,
+        "confidence": 0.2635,
+        "liquidity": 4590181.877313918
+      },
+      {
+        "token": "0x5befbb272290dd5b8521d4a938f6c4757742c430",
+        "day": "2024-06-14",
+        "error": 100.6615790420413,
+        "confidence": 0.2636,
+        "liquidity": 4610333.3277870845
+      },
+      {
+        "token": "0xeb4c2781e4eba804ce9a9803c67d0893436bb27d",
+        "day": "2024-06-12",
+        "error": 21.15077554612883,
+        "confidence": 0.8439,
+        "liquidity": 9432026.889281629
+      },
+      {
+        "token": "0xeb4c2781e4eba804ce9a9803c67d0893436bb27d",
+        "day": "2024-06-29",
+        "error": 13.215912662556184,
+        "confidence": 0.7415,
+        "liquidity": 7117997.459668216
+      },
+      {
+        "token": "0xeb4c2781e4eba804ce9a9803c67d0893436bb27d",
+        "day": "2024-06-28",
+        "error": 12.712845949772477,
+        "confidence": 0.8189,
+        "liquidity": 7048069.533025245
+      },
+      {
+        "token": "0xccccb68e1a848cbdb5b60a974e07aae143ed40c3",
+        "day": "2024-06-30",
+        "error": -0.2559320973336958,
+        "confidence": 0.6148,
+        "liquidity": 7557486.899097831
+      },
+      {
+        "token": "0xb620be8a1949aa9532e6a3510132864ef9bc3f82",
+        "day": "2024-06-24",
+        "error": -0.11300480352303333,
+        "confidence": 0.2508,
+        "liquidity": 3174275.3982511205
+      }
+    ]
+  },
+  "assets": [
+    {
+      "symbol": "dgnETH",
+      "token": "0x005f893ecd7bf9667195642f7649da8163e23658",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 4,
+      "medianHops": 2,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "HBTC",
+      "token": "0x0316eb71485b0ab14103307bf65a021042c6d380",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "pxETH",
+      "token": "0x04c154b66cb340f3ae24111cc767e0184ed00cc6",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "wcUSDCv3",
+      "token": "0x093c07787920eb34a0a0c7a09823510725aee4af",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "USD3",
+      "token": "0x0d86883faf4ffd7aeb116390af37746f45b6f378",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 2,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sCHF",
+      "token": "0x0f83287ff768d1c1e17a42f44d644d7f22e8ee1d",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "yETH",
+      "token": "0x1bed97cbc3c24a4fb5c069c6e311a967386131f7",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "ibCHF",
+      "token": "0x1cc481ce2bd2ec7bf67d1be64d4878b16078f309",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sKRW",
+      "token": "0x269895a3df4d73b077fc823dd6da1b95f72aaf9b",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "wcUSDCv3",
+      "token": "0x27f2f159fe990ba83d57f39fd69661764bebf37a",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "TRYB",
+      "token": "0x2c537e5624e4af88a7ae4060c022609376c8d0eb",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 2,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "ynLSDe",
+      "token": "0x35ec69a77b79c255e5d47d5a3bdbefefe342630c",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "dETH",
+      "token": "0x3d1e5cf16077f349e999d6b21a4f646e83cd90c5",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 2,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sdFXS",
+      "token": "0x402f878bdd1f5c66fdaf0fababcf74741b68ac36",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 7,
+      "medianHops": 2,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "dYFI",
+      "token": "0x41252e8691e964f7de35156b68493bab6797a275",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "PUSd",
+      "token": "0x466a756e9a7401b5e2444a3fcb3c2c12fbea0a54",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "ibJPY",
+      "token": "0x5555f75e3d5278082200fb451d1b6ba946d8e13b",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "reUSD",
+      "token": "0x57ab1e0003f623289cd798b1824be09a793e4bec",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sUSD",
+      "token": "0x57ab1ec28d129707052df4df418d58a2d46d5f51",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 0,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "DUSD",
+      "token": "0x5bc25f649fc4e26069ddf4cf4010f9f706c23831",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "msETH",
+      "token": "0x64351fc9810adad17a690e4e1717df5e7e085160",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "multiBTC",
+      "token": "0x66eff5221ca926636224650fd3b9c497ff828f7d",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "ibGBP",
+      "token": "0x69681f8fde45345c3870bcd5eaf4a05a60e7d227",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "Surge USDf-aGHO",
+      "token": "0x6c5972311191097d002e804a9bf97c96c54059ed",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "wcUSDCv3",
+      "token": "0x7e1e077b289c0153b5cead9f264d66215341c9ab",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "oBTC",
+      "token": "0x8064d9ae6cdf087b1bcd5bdf3531bd5d8c537a68",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "USDaf",
+      "token": "0x85e30b8b263bc64d94b827ed450f2edfee8579da",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "rETH",
+      "token": "0x9559aaa82d9649c7a7b220e7c461d2e74c9a3593",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "upYFI",
+      "token": "0x95710bde45c8d384a976cc58cc7a7e489576b098",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "ibKRW",
+      "token": "0x95dfdc8161832e4ff7816ac4b6367ce201538253",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sdYFI",
+      "token": "0x97983236be88107cc8998733ef73d8d969c52e37",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sGBP",
+      "token": "0x97fe22e7341a0cd8db6f6c021a24dc8f4dad855f",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "msUSD",
+      "token": "0xab5eb14c09d416f0ac63661e57edb7aecdb9befa",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "CTR",
+      "token": "0xb3ad645db386d7f6d753b2b9c3f4b853da6890b8",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "bLUSD",
+      "token": "0xb9d7dddca9a4ac480991865efef82e01273f79c3",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "zunETH",
+      "token": "0xc2e660c62f72c2ad35ace6db78a616215e2f2222",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 2,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sEUR",
+      "token": "0xd71ecff9342a5ced620049e616c5035f1db98620",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 4,
+      "medianHops": 3,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "XAI",
+      "token": "0xd7c9f0e536dc865ae858b0c0453fe76d13c3beac",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "xETH",
+      "token": "0xe063f04f280c60aeca68b38341c2eecbec703ae2",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "mUSD",
+      "token": "0xe2f2a5c287993345a840db3b0845fbc70f5935a5",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "yPRISMA",
+      "token": "0xe3668873d944e4a949da05fc8bde419eff543882",
+      "targets": 30,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "JPEG",
+      "token": "0xe80c0cd204d654cebe8dd64a4857cab6be8345a3",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "clevCVX",
+      "token": "0xf05e58fcea29ab4da01a495140b349f8410ba904",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sAUD",
+      "token": "0xf48e200eaf9906362bb1442fca31e0835773b8b4",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sJPY",
+      "token": "0xf6b1c627e95bfc3c1b4c9b825a032ff0fbf3e07d",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "ibAUD",
+      "token": "0xfafdf0c4c1cb09d430bf88c75d88bb46dae09967",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 0,
+      "medianHops": null,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "yCRV",
+      "token": "0xfcc5c47be19d06bf83eb04298b026f81069ff65b",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "sBTC",
+      "token": "0xfe18be6b3bd88a2d2a7f928d00292e7a9963cfc6",
+      "targets": 11,
+      "priced": 11,
+      "confident": 10,
+      "medianConfidence": 0.5759,
+      "medianLiquidity": 3547320.0612449166,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "ApeUSD",
+      "token": "0xff709449528b6fb6b88f557f7d93dece33bca78d",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 30,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    },
+    {
+      "symbol": "coveYFI",
+      "token": "0xff71841eefca78a64421db28060855036765c248",
+      "targets": 0,
+      "priced": 0,
+      "confident": 0,
+      "medianConfidence": null,
+      "medianLiquidity": null,
+      "daysPricedInWindow": 24,
+      "medianHops": 1,
+      "vsLlama": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "within1": 0,
+        "within5": 0
+      },
+      "llamaAvailable": 0
+    }
+  ],
+  "targets": {
+    "inWindow": 41,
+    "priced": 11,
+    "confident": 10
+  },
+  "queue": {
+    "rows": 2948,
+    "priced": 15,
+    "byBucket": {
+      ">= 0.8": 0,
+      "0.5 - 0.8": 10,
+      "0.3 - 0.5": 2,
+      "< 0.3": 3
+    },
+    "tokens": 218,
+    "pricedTokens": 2,
+    "tokensInAnyPool": 5,
+    "rowsInAnyPool": 112
+  },
+  "cost": {
+    "rpcTotal": 5555,
+    "rpcByMethod": {
+      "eth_call": 3397,
+      "eth_getLogs": 1992,
+      "eth_blockNumber": 30,
+      "eth_getBlockByNumber": 136
+    },
+    "batchedCalls": 834432,
+    "logs": 8563536,
+    "wallMs": 2208264,
+    "perDay": 185.16666666666666,
+    "sizes": {
+      "checkpoints": 65536,
+      "daily_prices": 209510400,
+      "days": 278528,
+      "hourly_bars": 2069405696,
+      "pool_states": 814202880,
+      "pools": 300974080,
+      "tokens": 13926400
+    },
+    "counts": {
+      "hourlyBars": 1146160,
+      "poolStates": 499045,
+      "dailyPrices": 126131
+    }
+  }
+}
