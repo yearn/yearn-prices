@@ -1,5 +1,6 @@
 import type { KongVaultListItem } from '../../src/types'
 import { chainIdToName, normalizeTokenAddress } from '../../src/utils'
+import { INDEXED_CHAIN_IDS } from '../../src/utils/chains'
 
 export const KONG_URL = 'https://kong.yearn.fi/api/rest/list/vaults?origin=yearn'
 
@@ -30,7 +31,10 @@ export async function fetchYearnVaults(): Promise<NormalizedVault[]> {
   const vaults: NormalizedVault[] = []
 
   for (const item of json) {
-    const chain = item && typeof item.chainId === 'number' ? chainIdToName(item.chainId) : undefined
+    const chain =
+      item && typeof item.chainId === 'number' && INDEXED_CHAIN_IDS.has(item.chainId)
+        ? chainIdToName(item.chainId)
+        : undefined
     if (!chain || !item.address || !item.asset?.address || typeof item.decimals !== 'number') {
       continue
     }

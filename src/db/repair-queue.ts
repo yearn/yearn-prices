@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { NOT_REJECTED_PRICE_SQL } from '../prices/rejections'
-import { chainIdToName } from '../utils/chains'
+import { chainIdToName, INDEXED_CHAIN_IDS } from '../utils/chains'
 import { isClosedDay, pgTimestampToUnix, unixToIsoTimestamp } from '../utils/time'
 import { executeSql } from './orm'
 
@@ -258,6 +258,7 @@ export async function claimRepairQueue(
         SELECT chain_id, token, "timestamp"
         FROM historical_price_repair_queue
         WHERE completed_at IS NULL
+          AND chain_id IN (SELECT value::bigint FROM jsonb_array_elements_text(${JSON.stringify([...INDEXED_CHAIN_IDS])}::jsonb))
           AND (${requestedJson}::jsonb IS NULL OR EXISTS (
             SELECT 1 FROM jsonb_to_recordset(${requestedJson}::jsonb) AS requested(chain_id bigint, token text, timestamp timestamptz)
             WHERE requested.chain_id = historical_price_repair_queue.chain_id

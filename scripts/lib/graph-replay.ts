@@ -1,5 +1,5 @@
 import { appendFileSync, writeFileSync } from 'node:fs'
-import { getChainClient } from '../../src/clients/rpc'
+import { getChainClient, rpcCacheStats } from '../../src/clients/rpc'
 import { HistoricalSourceRegistry } from '../../src/registries/historical'
 import { createMarketPriceResolver } from '../../src/registries/market-price'
 import { createOnchainPriceAdapters } from '../../src/sources/onchain/adapters'
@@ -226,7 +226,8 @@ export async function replayGraph(options: {
     plans: session.graph.plans.stats,
     market: session.graph.market.stats,
     derivations: session.graph.derivations.stats,
-    runOnchainReads: session.onchainReads
+    runOnchainReads: session.onchainReads,
+    rpcResults: { ...rpcCacheStats }
   }
   console.log(json({ stage: 'graph-cache', ...cacheStats }))
   const evidence = {

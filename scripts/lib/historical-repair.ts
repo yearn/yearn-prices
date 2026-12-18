@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { executeSql } from '../../src/db/orm'
 import { type RepairQueueDb, type RepairTarget, readFinalizedRepairKeys } from '../../src/db/repair-queue'
 import { NOT_REJECTED_PRICE_SQL } from '../../src/prices/rejections'
-import { CHAIN_ID_TO_NAME, chainIdToName, normalizeTokenAddress } from '../../src/utils/chains'
+import { INDEXED_CHAIN_ID_TO_NAME, INDEXED_CHAIN_IDS, normalizeTokenAddress } from '../../src/utils/chains'
 import { currentUtcDayEnd, nowUnix } from '../../src/utils/time'
 
 export type { RepairTarget } from '../../src/db/repair-queue'
@@ -15,7 +15,7 @@ function targetKey(target: RepairTarget): string {
 export function dedupeRepairTargets(targets: RepairTarget[]): RepairTarget[] {
   const unique = new Map<string, RepairTarget>()
   for (const target of targets) {
-    if (!chainIdToName(target.chainId)) continue
+    if (!INDEXED_CHAIN_IDS.has(target.chainId)) continue
     const normalized = { ...target, token: normalizeTokenAddress(target.token) }
     if (!unique.has(targetKey(normalized))) unique.set(targetKey(normalized), normalized)
   }
@@ -33,11 +33,11 @@ export interface HistoryRoot {
   since: number
 }
 
-/** Earliest `since` per chain/token, for supported chains only. */
+/** Earliest `since` per chain/token, for indexed chains only. */
 export function dedupeHistoryRoots(roots: HistoryRoot[]): HistoryRoot[] {
   const unique = new Map<string, HistoryRoot>()
   for (const root of roots) {
-    if (!chainIdToName(root.chainId) || !Number.isSafeInteger(root.since) || root.since <= 0) continue
+    if (!INDEXED_CHAIN_IDS.has(root.chainId) || !Number.isSafeInteger(root.since) || root.since <= 0) continue
     const token = root.token.toLowerCase()
     const key = `${root.chainId}:${token}`
     const previous = unique.get(key)
@@ -108,7 +108,7 @@ export async function discoverRepairTargets(
     const result = await executeSql<Row>(
       db,
       sql`WITH chains AS (
-         SELECT key::bigint AS chain_id, value AS chain FROM jsonb_each_text(${JSON.stringify(CHAIN_ID_TO_NAME)}::jsonb)
+         SELECT key::bigint AS chain_id, value AS chain FROM jsonb_each_text(${JSON.stringify(INDEXED_CHAIN_ID_TO_NAME)}::jsonb)
        ), candidates AS (${candidates})
        SELECT r.chain_id, r.token, r.timestamp FROM candidates r
        WHERE NOT EXISTS (
