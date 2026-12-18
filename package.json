@@ -28,6 +28,7 @@
     "backfill:historical-graph": "bun run scripts/backfill-historical-graph.ts",
     "coverage:historical": "bun run scripts/analyze-historical-coverage.ts",
     "inventory:historical": "bun run scripts/update-unpriced-inventory.ts",
+    "indexer": "bun run src/indexer/cli.ts",
     "db:generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate"
   },
