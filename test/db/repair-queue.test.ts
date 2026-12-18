@@ -116,6 +116,8 @@ describe('historical repair queue', () => {
       leaseToken: 'lease-a'
     })
     expect(database.query.mock.calls[0][0]).toContain('FOR UPDATE SKIP LOCKED')
+    expect(database.query.mock.calls[0][0]).toContain('jsonb_array_elements_text')
+    expect(database.query.mock.calls[0][1]).toContain('[1,10,8453,42161,4663]')
   })
 
   it('uses a slower retry schedule for provider misses', () => {

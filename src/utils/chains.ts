@@ -17,6 +17,12 @@ export const CHAIN_ID_TO_NAME = {
   999: 'hyperliquid'
 } as const
 
+export const INDEXED_CHAIN_IDS: ReadonlySet<number> = new Set([1, 10, 8453, 42161, 4663])
+
+export const INDEXED_CHAIN_ID_TO_NAME: Record<string, string> = Object.fromEntries(
+  Object.entries(CHAIN_ID_TO_NAME).filter(([id]) => INDEXED_CHAIN_IDS.has(Number(id)))
+)
+
 export const SUPPORTED_CHAIN_NAMES: ReadonlySet<string> = new Set(Object.values(CHAIN_ID_TO_NAME))
 
 export const CHAIN_NAME_TO_ID: Record<string, number> = Object.fromEntries(

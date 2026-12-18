@@ -105,6 +105,21 @@ describe('historical repair history discovery', () => {
     ).toEqual([{ chainId: 1, token: EXTRA, since: 1_000 }])
   })
 
+  it('skips roots on chains that are no longer indexed', async () => {
+    const previousDay = currentUtcDayEnd(nowUnix()) - 86_400
+    const { db, query } = dbFor([{ rows: [] }, { rows: [] }, { rows: [] }, { rows: [] }])
+
+    const result = await discoverRepairTargets(
+      db,
+      [100, 137, 80094].map((chainId) => ({ chainId, token: ROOT, timestamp: previousDay })),
+      1,
+      [100, 137, 80094].map((chainId) => ({ chainId, token: ROOT, since: previousDay - 86_400 }))
+    )
+
+    expect(result.targets).toEqual([])
+    expect(JSON.stringify(query.mock.calls[0][1])).not.toMatch(/gnosis|polygon|berachain/)
+  })
+
   it('queries history holes newest first and counts them separately', async () => {
     const previousDay = currentUtcDayEnd(nowUnix()) - 86_400
     const { db, query } = dbFor([
