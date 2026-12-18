@@ -1,4 +1,13 @@
-import { BlockNotFoundError, createPublicClient, defineChain, fallback, http, type PublicClient, parseAbi } from 'viem'
+import {
+  BlockNotFoundError,
+  createPublicClient,
+  defineChain,
+  fallback,
+  http,
+  type PublicClient,
+  parseAbi,
+  type Transport
+} from 'viem'
 import { CHAIN_ID_TO_NAME } from '../utils/chains'
 import { MAX_PROVIDER_COOLDOWN_MS, parseRetryAfter } from './http-client'
 
@@ -15,7 +24,19 @@ const RPC_RATE_LIMIT_COOLDOWN_MS = 60_000
 const RPC_SERVER_FAILURE_COOLDOWN_MS = 30_000
 const RPC_NETWORK_FAILURE_COOLDOWN_MS = 5_000
 
+const MAX_RPC_RESULT_CACHE = 50_000
+const RPC_EDGE_CACHE_CONTROL = 'public, max-age=31536000, immutable'
+const BLOCK_PINNED_METHODS = new Set([
+  'eth_call',
+  'eth_getBalance',
+  'eth_getCode',
+  'eth_getStorageAt',
+  'eth_getBlockByNumber'
+])
+
 const blockCache = new Map<string, bigint>()
+const rpcResults = new Map<string, Promise<unknown>>()
+export const rpcCacheStats = { hits: 0, edgeHits: 0, misses: 0 }
 const blockSearchInflight = new WeakMap<PublicClient, Map<string, Promise<bigint>>>()
 const blockSamples = new Map<number, Array<{ number: bigint; timestamp: number }>>()
 const clientCache = new Map<string, PublicClient>()
@@ -250,6 +271,73 @@ function createCooldownTransport(url: string, state: EndpointCooldownState): Ret
   }) as ReturnType<typeof http>
 }
 
+function isBlockPinned(method: string, params: unknown): boolean {
+  if (method === 'eth_chainId') return true
+  if (!BLOCK_PINNED_METHODS.has(method) || !Array.isArray(params)) return false
+  const block = method === 'eth_getBlockByNumber' ? params[0] : params[params.length - 1]
+  return typeof block === 'string' && /^0x[0-9a-f]+$/i.test(block)
+}
+
+function edgeCache(): Cache | undefined {
+  return typeof caches === 'undefined' ? undefined : (caches as unknown as { default?: Cache }).default
+}
+
+async function edgeCacheKey(key: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))
+  const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return `https://rpc-cache.yearn-prices.internal/${hex}`
+}
+
+async function loadBlockPinned(key: string, load: () => Promise<unknown>): Promise<unknown> {
+  const edge = edgeCache()
+  const url = edge ? await edgeCacheKey(key) : undefined
+  const hit = edge && url ? await edge.match(url).catch(() => undefined) : undefined
+  if (hit) {
+    rpcCacheStats.edgeHits += 1
+    return hit.json()
+  }
+  rpcCacheStats.misses += 1
+  const result = await load()
+  if (edge && url && result != null) {
+    void edge
+      .put(url, Response.json(result, { headers: { 'cache-control': RPC_EDGE_CACHE_CONTROL } }))
+      .catch(() => undefined)
+  }
+  return result
+}
+
+/**
+ * Results pinned to a block number never change, so they are shared across
+ * targets in memory, and across requests through the free Cache API on Workers.
+ * Tags like `latest`, nulls (blocks not mined yet) and errors are never cached.
+ */
+function blockPinnedCache(chainId: number, transport: Transport): Transport {
+  return ((parameters) => {
+    const base = transport(parameters)
+    const request = (async (args, options) => {
+      if (!isBlockPinned(args.method, args.params)) return base.request(args, options)
+      const key = `${chainId}:${args.method}:${JSON.stringify(args.params ?? [])}`
+      const cached = rpcResults.get(key)
+      if (cached) {
+        rpcCacheStats.hits += 1
+        return cached
+      }
+      const pending = loadBlockPinned(key, () => base.request(args, options))
+      setCapped(rpcResults, key, pending, MAX_RPC_RESULT_CACHE)
+      pending.then(
+        (result) => {
+          if (result == null && rpcResults.get(key) === pending) rpcResults.delete(key)
+        },
+        () => {
+          if (rpcResults.get(key) === pending) rpcResults.delete(key)
+        }
+      )
+      return pending
+    }) as typeof base.request
+    return { ...base, request }
+  }) as Transport
+}
+
 function createChainClient(chainId: number, rpcUrls: string[]): PublicClient {
   const chainName = CHAIN_ID_TO_NAME[chainId as keyof typeof CHAIN_ID_TO_NAME]
   if (!chainName) {
@@ -280,13 +368,16 @@ function createChainClient(chainId: number, rpcUrls: string[]): PublicClient {
     // worse. viem's fallback transport keeps execution-revert and rejected
     // transaction errors terminal, so a valid on-chain "revert" is never
     // replaced with a different provider's arbitrary answer.
-    transport: fallback(
-      rpcUrls.map((rpcUrl) => createCooldownTransport(rpcUrl, { cooldownUntil: 0 })),
-      {
-        rank: false,
-        retryCount: 0,
-        retryDelay: 0
-      }
+    transport: blockPinnedCache(
+      chainId,
+      fallback(
+        rpcUrls.map((rpcUrl) => createCooldownTransport(rpcUrl, { cooldownUntil: 0 })),
+        {
+          rank: false,
+          retryCount: 0,
+          retryDelay: 0
+        }
+      )
     )
   })
 }

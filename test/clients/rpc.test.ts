@@ -292,3 +292,77 @@ describe('getChainClient', () => {
     expect(getChainClient(10)).toBeNull()
   })
 })
+
+describe('block-pinned rpc cache', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('reuses a block-pinned call result and always refetches latest', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body))
+      const answer = (request: { id: number }) => ({ jsonrpc: '2.0', id: request.id, result: '0x2a' })
+      return Response.json(Array.isArray(payload) ? payload.map(answer) : answer(payload))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const client = getChainClient(8453, { RPC_URL_8453: 'https://pinned.cache.test' })!
+    const call = (block: string) =>
+      client.request({
+        method: 'eth_call',
+        params: [{ to: '0x0000000000000000000000000000000000000001', data: '0x' }, block]
+      })
+
+    await expect(Promise.all([call('0x10'), call('0x10')])).resolves.toEqual(['0x2a', '0x2a'])
+    await expect(call('0x10')).resolves.toBe('0x2a')
+    await call('latest')
+    await call('latest')
+
+    const sent = fetchMock.mock.calls.flatMap(([, init]) => [JSON.parse(String(init?.body))].flat())
+    expect(sent.filter((request) => request.params[1] === '0x10')).toHaveLength(1)
+    expect(sent.filter((request) => request.params[1] === 'latest')).toHaveLength(2)
+  })
+
+  it('shares block-pinned results across isolates through the Workers cache', async () => {
+    const store = new Map<string, Response>()
+    vi.stubGlobal('caches', {
+      default: {
+        match: async (url: string) => store.get(url)?.clone(),
+        put: async (url: string, response: Response) => void store.set(url, response)
+      }
+    })
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body))
+      const answer = (request: { id: number }) => ({ jsonrpc: '2.0', id: request.id, result: '0x07' })
+      return Response.json(Array.isArray(payload) ? payload.map(answer) : answer(payload))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const read = async () => {
+      vi.resetModules()
+      const rpc = await import('../../src/clients/rpc')
+      const client = rpc.getChainClient(10, { RPC_URL_10: 'https://edge.cache.test' })!
+      return client.request({
+        method: 'eth_getBalance',
+        params: ['0x0000000000000000000000000000000000000001', '0x20']
+      })
+    }
+
+    await expect(read()).resolves.toBe('0x07')
+    await vi.waitFor(() => expect(store.size).toBe(1))
+    await expect(read()).resolves.toBe('0x07')
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not cache a block that is not mined yet', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body))
+      const answer = (request: { id: number }) => ({ jsonrpc: '2.0', id: request.id, result: null })
+      return Response.json(Array.isArray(payload) ? payload.map(answer) : answer(payload))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const client = getChainClient(4663, { RPC_URL_4663: 'https://unmined.cache.test' })!
+
+    await client.request({ method: 'eth_getBlockByNumber', params: ['0xffffff', false] })
+    await client.request({ method: 'eth_getBlockByNumber', params: ['0xffffff', false] })
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+})
