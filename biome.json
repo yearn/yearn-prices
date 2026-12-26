@@ -9,7 +9,7 @@
       }
     },
     {
-      "includes": ["drizzle/**"],
+      "includes": ["drizzle/**", "docs/indexer/**"],
       "formatter": {
         "enabled": false
       }
